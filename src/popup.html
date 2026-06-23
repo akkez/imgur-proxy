@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Imgur Proxy</h1>
+
+      <section class="stats" id="stats">
+        <div class="primary">
+          <span id="stat-primary-num">—</span>
+          <span class="primary-label" id="stat-primary-label"></span>
+        </div>
+        <div class="secondary" id="stat-secondary" hidden>
+          <span id="stat-secondary-num">—</span> imgur images unblocked all-time
+        </div>
+      </section>
+
+      <section class="site">
+        <p class="site-host" id="site-host">…</p>
+        <p class="site-state" id="site-state"></p>
+        <button id="toggle-site" disabled>…</button>
+        <p class="all-hint" id="all-hint">
+          Allow access to all sites at once, so you don't approve each one individually.
+        </p>
+        <button id="toggle-all">…</button>
+      </section>
+    </div>
+    <script src="common.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Imgur">
+  <defs>
+    <!-- userSpaceOnUse so the whole arrow shares one continuous gradient -->
+    <linearGradient id="arrow" gradientUnits="userSpaceOnUse" x1="40" y1="88" x2="92" y2="36">
+      <stop offset="0" stop-color="#1ab76e"/>
+      <stop offset="1" stop-color="#34e6a8"/>
+    </linearGradient>
+    <path id="spark" d="M0,-1 Q0.18,-0.18 1,0 Q0.18,0.18 0,1 Q-0.18,0.18 -1,0 Q-0.18,-0.18 0,-1 Z"/>
+  </defs>
+
+  <!-- backdrop -->
+  <rect width="128" height="128" rx="28" fill="#0e0951"/>
+
+  <!-- stars -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(30,99) scale(8)"/>
+    <use href="#spark" transform="translate(19,66) scale(5)"/>
+    <use href="#spark" transform="translate(48,112) scale(4.5)"/>
+    <use href="#spark" transform="translate(26,30) scale(3.5)"/>
+    <circle cx="15" cy="88" r="1.8"/>
+    <circle cx="42" cy="90" r="1.5"/>
+    <circle cx="14" cy="105" r="1.6"/>
+    <circle cx="55" cy="100" r="1.4"/>
+    <circle cx="34" cy="120" r="1.5"/>
+  </g>
+
+  <!-- up-right arrow: one path, one continuous gradient -->
+  <path d="M40 88 L90 38 M58 38 L90 38 L90 70"
+        fill="none" stroke="url(#arrow)" stroke-width="18"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

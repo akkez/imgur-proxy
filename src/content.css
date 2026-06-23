@@ -1,0 +1,74 @@
+/* Injected on imgur.com pages via content_scripts.css (not subject to page CSP).
+   Scoped under the #imgur-proxy-notice id and marked !important so the page's
+   own stylesheet can't override our colors/fonts (dark-on-dark, etc.). */
+#imgur-proxy-notice.imgur-proxy-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  padding: 2rem !important;
+  margin: 0 !important;
+  background: #0b0d10 !important;
+  color: #f3f4f6 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  overflow: auto !important;
+}
+
+#imgur-proxy-notice .imgur-proxy-card {
+  max-width: 34rem !important;
+  text-align: center !important;
+  color: #f3f4f6 !important;
+}
+
+#imgur-proxy-notice .imgur-proxy-badge {
+  display: inline-block !important;
+  margin: 0 0 1rem !important;
+  padding: 0.25rem 0.6rem !important;
+  border-radius: 0.4rem !important;
+  background: #1f9d68 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.02em !important;
+}
+
+#imgur-proxy-notice h1 {
+  margin: 0.2rem 0 1rem !important;
+  padding: 0 !important;
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
+
+#imgur-proxy-notice p {
+  margin: 0.7rem 0 !important;
+  padding: 0 !important;
+  font-size: 1.05rem !important;
+  line-height: 1.55 !important;
+  color: #e6e8ec !important;
+}
+
+#imgur-proxy-notice .imgur-proxy-cta {
+  display: inline-block !important;
+  margin: 1.3rem 0 0.4rem !important;
+  padding: 0.7rem 1.3rem !important;
+  border-radius: 0.5rem !important;
+  background: #1f9d68 !important;
+  color: #ffffff !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+#imgur-proxy-notice .imgur-proxy-cta:hover {
+  background: #25b377 !important;
+}
+
+#imgur-proxy-notice .imgur-proxy-thanks {
+  margin-top: 1.3rem !important;
+  font-size: 0.95rem !important;
+  color: #aab0bb !important;
+}

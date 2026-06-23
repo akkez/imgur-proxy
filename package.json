@@ -1,0 +1,16 @@
+{
+  "name": "imgur-proxy-ext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unblocking Imgur.com images through a duckduckgo proxy.",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "build:firefox": "node build.mjs firefox",
+    "build:chrome": "node build.mjs chrome",
+    "zip": "node build.mjs --zip",
+    "zip:firefox": "node build.mjs firefox --zip",
+    "zip:chrome": "node build.mjs chrome --zip"
+  }
+}

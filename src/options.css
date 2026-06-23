@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: 100%;
+  max-width: 30rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.4rem;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+hr {
+  margin: 2rem 0 1.25rem;
+  border: none;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  opacity: 0.8;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.95rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 0.4rem;
+  resize: vertical;
+}
+
+.preview {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+  opacity: 0.75;
+}
+
+.preview a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.help {
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.help ul {
+  padding-left: 1.2rem;
+}
+
+.help li {
+  margin: 0.15rem 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+button {
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  background: #1b8a5a;
+  color: #fff;
+}
+
+button.secondary {
+  background: rgba(128, 128, 128, 0.25);
+  color: inherit;
+}
+
+.status {
+  margin-top: 1rem;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  color: #1b8a5a;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgba(128, 128, 128, 0.18);
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+}

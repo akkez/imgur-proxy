@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 22rem;
+}
+
+.wrap {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.stats {
+  background: rgba(27, 138, 90, 0.12);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.primary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+#stat-primary-num {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1b8a5a;
+  line-height: 1;
+}
+
+.primary-label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.secondary {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+#stat-secondary-num {
+  font-weight: 600;
+  opacity: 1;
+}
+
+.site-host {
+  margin: 0;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.site-state {
+  margin: 0.2rem 0 0.7rem;
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+button {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  background: #1b8a5a;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.secondary {
+  background: rgba(128, 128, 128, 0.22);
+  color: inherit;
+}
+
+button.alt {
+  background: #146647;
+  color: #fff;
+}
+
+button.danger {
+  background: #b3402f;
+  color: #fff;
+}
+
+.all-hint {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  opacity: 0.7;
+  text-wrap: balance;
+}
+
+/* Guarantees a gap between the two buttons whether or not the hint shows. */
+#toggle-all {
+  margin-top: 0.85rem;
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Imgur Proxy — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Imgur Proxy</h1>
+      <p class="lead">
+        Each <code>i.imgur.com</code> image is rerouted to a URL built from the
+        template below.
+      </p>
+
+      <label for="template">Reroute template</label>
+      <textarea id="template" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      <p id="preview" class="preview"></p>
+
+      <details class="help">
+        <summary>Placeholders &amp; filters</summary>
+        <p>Each <code>{…}</code> token is replaced from the original request URL:</p>
+        <ul>
+          <li><code>{fullUrl}</code> — the whole URL, e.g. <code>https://i.imgur.com/a.jpg?w=1</code></li>
+          <li><code>{scheme}</code> — <code>https</code></li>
+          <li><code>{hostname}</code> — <code>i.imgur.com</code></li>
+          <li><code>{port}</code> — port, or empty</li>
+          <li><code>{host}</code> — <code>hostname[:port]</code></li>
+          <li><code>{urlPath}</code> — path without leading slash, e.g. <code>a.jpg</code></li>
+          <li><code>{urlQuery}</code> — query without <code>?</code>, or empty</li>
+        </ul>
+        <p>
+          Append filters with a dot, chained left-to-right:
+          <code>{fullUrl.urlencode}</code>. Available:
+          <code>urlencode</code>, <code>urldecode</code>, <code>lower</code>, <code>upper</code>.
+        </p>
+      </details>
+
+      <div class="actions">
+        <button id="save">Save</button>
+        <button id="reset" class="secondary">Reset to default</button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <hr />
+
+      <h2>Embeds on other sites</h2>
+      <p class="lead">
+        By default only <code>imgur.com</code> is touched. To unblock
+        <code>i.imgur.com</code> embeds on <em>other</em> websites, the extension
+        needs access to those sites — grant it here.
+      </p>
+      <p id="perm-status" class="status" role="status"></p>
+      <div class="actions">
+        <button id="perm-grant">Enable on all sites</button>
+        <button id="perm-revoke" class="secondary">Disable</button>
+      </div>
+    </main>
+    <script src="common.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

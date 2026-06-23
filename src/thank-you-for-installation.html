@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Imgur Proxy — Get started</title>
+    <link rel="stylesheet" href="onboarding.css" />
+  </head>
+  <body>
+    <!-- Arrow pointing at the browser's extensions menu (top-right of the window).
+         Hidden by script when the toolbar button is already pinned. -->
+    <aside class="pin-callout" id="pin-callout" aria-hidden="true">
+      <svg class="pin-arrow" viewBox="0 0 120 90" width="120" height="90">
+        <path
+          d="M10 80 C 40 80, 95 70, 100 18"
+          fill="none"
+          stroke="#f5b301"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <path d="M100 18 L 86 34 M100 18 L 110 38" fill="none" stroke="#f5b301" stroke-width="6" stroke-linecap="round" />
+      </svg>
+      <p class="pin-text">In the top-right toolbar, open the
+        <img class="puzzle-inline puzzle-on-dark" src="icon/puzzle-piece-light.png" alt="puzzle" width="18" height="18" /><img class="puzzle-inline puzzle-on-light" src="icon/puzzle-piece-dark.png" alt="puzzle" width="18" height="18" />
+        <strong>extensions</strong> button, then
+        <strong>📌 pin</strong> Imgur&nbsp;Proxy</p>
+    </aside>
+
+    <main>
+      <header>
+        <h1>Imgur Proxy is installed 🎉</h1>
+        <p class="sub">imgur images are routed through a proxy so geoblocked pictures load.</p>
+      </header>
+
+      <section class="card">
+        <h2><span class="num">1</span> Pin it to your toolbar</h2>
+        <p>
+          Open the extensions menu in the top-right corner of the browser
+          (the puzzle <img class="puzzle-inline puzzle-on-dark" src="icon/puzzle-piece-light.png" alt="puzzle" width="18" height="18" /><img class="puzzle-inline puzzle-on-light" src="icon/puzzle-piece-dark.png" alt="puzzle" width="18" height="18" />
+          icon) and pin <strong>Imgur Proxy</strong>. Clicking the pinned icon
+          opens the popup with stats and per-site controls.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span> Let it unblock images</h2>
+        <p>
+          On <code>imgur.com</code> it already works. Everywhere else, imgur
+          embeds are only unblocked on sites you allow:
+        </p>
+        <ul>
+          <li>
+            <strong>Per site:</strong> open the toolbar popup on a site and click
+            <em>“Unblock images on this site.”</em> You approve each site individually.
+            <span class="required">Otherwise images won't load — this is required!</span>
+          </li>
+          <li><strong>Or everywhere:</strong> grant access to all sites once, right now:</li>
+        </ul>
+        <button id="allow-all">Allow on all sites</button>
+        <p id="perm-status" class="perm-status"></p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span> Where images get rerouted</h2>
+        <p>
+          Each imgur image URL is rerouted using this template. By default it
+          wraps the image through the DuckDuckGo image proxy. This is exactly
+          where your pictures will be sent:
+        </p>
+        <textarea id="template" rows="3" autocomplete="off" spellcheck="false"></textarea>
+        <p id="preview" class="preview"></p>
+        <div class="actions">
+          <button id="save">Save</button>
+          <button id="reset" class="secondary">Reset to default</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <p class="hint">
+          Placeholders: <code>{fullUrl}</code>, <code>{scheme}</code>,
+          <code>{hostname}</code>, <code>{urlPath}</code>, <code>{urlQuery}</code>;
+          filters via a dot, e.g. <code>{fullUrl.urlencode}</code>. Full reference
+          is on the extension's <a href="options.html" target="_blank">options page</a>.
+        </p>
+      </section>
+    </main>
+
+    <script src="common.js"></script>
+    <script src="onboarding.js"></script>
+  </body>
+</html>

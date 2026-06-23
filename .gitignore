@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.zip
+
+# Local-only notes (not published)
+vcs-ignored/
+
+# OS / editor cruft
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.swp

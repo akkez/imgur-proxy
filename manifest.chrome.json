@@ -1,16 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Imgur Proxy",
-  "version": "1.0.0",
-  "description": "Redirect Imgur image requests (i.imgur.com) through a custom endpoint to bypass geoblocking.",
+  "version": "1.1.0",
+  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions.",
+  "homepage_url": "https://github.com/akkez/imgur-proxy",
   "permissions": [
     "storage",
     "activeTab",
     "declarativeNetRequestWithHostAccess",
     "webRequest"
   ],
-  "host_permissions": ["*://imgur.com/*", "*://*.imgur.com/*"],
-  "optional_host_permissions": ["<all_urls>"],
+  "host_permissions": [
+    "*://imgur.com/*",
+    "*://*.imgur.com/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "icons": {
     "16": "icon/icon-16.png",
     "32": "icon/icon-32.png",
@@ -28,16 +34,23 @@
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://imgur.com/*",
+        "*://m.imgur.com/*",
+        "*://www.imgur.com/*"
+      ],
+      "js": [
+        "common.js",
+        "viewer.js"
+      ],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ],
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
-  },
-  "content_scripts": [
-    {
-      "matches": ["*://imgur.com/*", "*://*.imgur.com/*"],
-      "js": ["common.js", "content.js"],
-      "css": ["content.css"],
-      "run_at": "document_start"
-    }
-  ]
+  }
 }

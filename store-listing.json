@@ -1,0 +1,18 @@
+{
+  "name": "Imgur Proxy",
+  "manifest": {
+    "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions."
+  },
+  "chrome_web_store": {
+    "short_description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions.",
+    "detailed_description": "Imgur blocks visitors from some regions and shows “Content not viewable in your region” instead of the page. This extension gets around that without a VPN or an Imgur account.\n\nIt loads Imgur videos, photos, posts and galleries using DuckDuckGo and Cloudflare.\n\nOn forums, Reddit and other sites, Imgur embeds only work on sites you allow. Open the toolbar popup and enable the current site, or turn it on for all sites. Only imgur.com access is requested by default; other sites are opt-in.\n\nPrivacy-focused: no analytics, ads or accounts. Requests for Imgur content go through DuckDuckGo or a Cloudflare Worker, which see the URL being loaded and your IP address, like any proxy. Settings and the image counter stay in your browser.\n\nNot affiliated with Imgur, DuckDuckGo or Cloudflare.\nSource code: https://github.com/akkez/imgur-proxy"
+  },
+  "firefox_addons": {
+    "summary": "Unblocks Imgur videos, photos and galleries where the site is blocked. Uses DuckDuckGo and Cloudflare, with no VPN or Imgur account. Privacy-focused, minimal permissions.",
+    "description": "Imgur blocks visitors from some regions and shows “Content not viewable in your region” instead of the page. This extension gets around that without a VPN or an Imgur account.\n\nIt loads Imgur videos, photos, posts and galleries using DuckDuckGo and Cloudflare.\n\nOn forums, Reddit and other sites, Imgur embeds only work on sites you allow. Open the toolbar popup and enable the current site, or turn it on for all sites. Only imgur.com access is requested by default; other sites are opt-in.\n\nPrivacy-focused: no analytics, ads or accounts. Requests for Imgur content go through DuckDuckGo or a Cloudflare Worker, which see the URL being loaded and your IP address, like any proxy. Settings and the image counter stay in your browser.\n\nNot affiliated with Imgur, DuckDuckGo or Cloudflare.\nSource code: https://github.com/akkez/imgur-proxy"
+  },
+  "alternates": {
+    "manifest_description_shorter": "Unblocks Imgur videos, photos and galleries with DuckDuckGo and Cloudflare.",
+    "firefox_summary_more_casual": "Imgur blocked where you are? This loads videos, photos, posts and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions."
+  }
+}

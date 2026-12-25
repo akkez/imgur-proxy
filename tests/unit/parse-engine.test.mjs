@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseUrlVars } from "./load-engine.mjs";
+import { parseUrlVars } from "../helpers/load-engine.mjs";
 
 test("parse: full imgur image URL with query", () => {
   const v = parseUrlVars("https://i.imgur.com/AbC123.jpg?w=600&h=400");

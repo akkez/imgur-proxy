@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -18,7 +18,13 @@
           stroke-width="6"
           stroke-linecap="round"
         />
-        <path d="M100 18 L 86 34 M100 18 L 110 38" fill="none" stroke="#f5b301" stroke-width="6" stroke-linecap="round" />
+        <path
+          d="M100 18 L 86 34 M100 18 L 110 38"
+          fill="none"
+          stroke="#f5b301"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
       </svg>
       <p class="pin-text">In the top-right toolbar, open the
         <img class="puzzle-inline puzzle-on-dark" src="icon/puzzle-piece-light.png" alt="puzzle" width="18" height="18" /><img class="puzzle-inline puzzle-on-light" src="icon/puzzle-piece-dark.png" alt="puzzle" width="18" height="18" />
@@ -29,60 +35,49 @@
     <main>
       <header>
         <h1>Imgur Proxy is installed 🎉</h1>
-        <p class="sub">imgur images are routed through a proxy so geoblocked pictures load.</p>
+        <p>
+          You can now browse
+          <a target="_blank" rel="noopener noreferrer" href="https://imgur.com/"
+            >imgur.com</a
+          >
+          as usual
+        </p>
       </header>
 
       <section class="card">
-        <h2><span class="num">1</span> Pin it to your toolbar</h2>
-        <p>
-          Open the extensions menu in the top-right corner of the browser
-          (the puzzle <img class="puzzle-inline puzzle-on-dark" src="icon/puzzle-piece-light.png" alt="puzzle" width="18" height="18" /><img class="puzzle-inline puzzle-on-light" src="icon/puzzle-piece-dark.png" alt="puzzle" width="18" height="18" />
-          icon) and pin <strong>Imgur Proxy</strong>. Clicking the pinned icon
-          opens the popup with stats and per-site controls.
-        </p>
+        <h2>Imgur on other sites</h2>
+        <p id="perm-status" role="status"></p>
+        <button id="allow-all" disabled>Allow on all sites</button>
       </section>
 
       <section class="card">
-        <h2><span class="num">2</span> Let it unblock images</h2>
+        <h2>How Imgur Proxy works</h2>
+        <img
+          class="routes"
+          width="320"
+          height="124"
+          src="routes.svg"
+          alt="Images via DuckDuckGo. Videos, posts and galleries via Cloudflare."
+        />
         <p>
-          On <code>imgur.com</code> it already works. Everywhere else, imgur
-          embeds are only unblocked on sites you allow:
+          Images load through DuckDuckGo. Videos, posts and galleries load
+          through Cloudflare.
         </p>
-        <ul>
-          <li>
-            <strong>Per site:</strong> open the toolbar popup on a site and click
-            <em>“Unblock images on this site.”</em> You approve each site individually.
-            <span class="required">Otherwise images won't load — this is required!</span>
-          </li>
-          <li><strong>Or everywhere:</strong> grant access to all sites once, right now:</li>
-        </ul>
-        <button id="allow-all">Allow on all sites</button>
-        <p id="perm-status" class="perm-status"></p>
       </section>
 
-      <section class="card">
-        <h2><span class="num">3</span> Where images get rerouted</h2>
+      <footer>
         <p>
-          Each imgur image URL is rerouted using this template. By default it
-          wraps the image through the DuckDuckGo image proxy. This is exactly
-          where your pictures will be sent:
+          Want a different relay or to turn Cloudflare off?
+          <a href="options.html">Open advanced settings</a>.
         </p>
-        <textarea id="template" rows="3" autocomplete="off" spellcheck="false"></textarea>
-        <p id="preview" class="preview"></p>
-        <div class="actions">
-          <button id="save">Save</button>
-          <button id="reset" class="secondary">Reset to default</button>
-        </div>
-        <p id="status" class="status" role="status"></p>
-        <p class="hint">
-          Placeholders: <code>{fullUrl}</code>, <code>{scheme}</code>,
-          <code>{hostname}</code>, <code>{urlPath}</code>, <code>{urlQuery}</code>;
-          filters via a dot, e.g. <code>{fullUrl.urlencode}</code>. Full reference
-          is on the extension's <a href="options.html" target="_blank">options page</a>.
+        <p>
+          Here's my
+          <a href="https://github.com/akkez/imgur-proxy"
+            >source code on GitHub</a
+          >. If you find Imgur Proxy useful, I'd appreciate a star!
         </p>
-      </section>
+      </footer>
     </main>
-
     <script src="common.js"></script>
     <script src="onboarding.js"></script>
   </body>

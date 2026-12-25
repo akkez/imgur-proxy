@@ -1,0 +1,12 @@
+name = "api"
+main = "entry.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[placement]
+region = "aws:eu-central-1"
+
+[assets]
+directory = "./public"
+html_handling = "none"
+not_found_handling = "none"

@@ -1,16 +1,24 @@
 {
   "name": "imgur-proxy-ext",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Unblocking Imgur.com images through a duckduckgo proxy.",
+  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions.",
   "scripts": {
     "test": "node --test",
+    "test:smoke:chrome": "node tests/smoke/chrome.mjs",
     "build": "node build.mjs",
     "build:firefox": "node build.mjs firefox",
     "build:chrome": "node build.mjs chrome",
     "zip": "node build.mjs --zip",
     "zip:firefox": "node build.mjs firefox --zip",
-    "zip:chrome": "node build.mjs chrome --zip"
+    "zip:chrome": "node build.mjs chrome --zip",
+    "dev": "wrangler dev --config worker/wrangler.toml --port 8787",
+    "deploy": "wrangler deploy --config worker/wrangler.toml"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
   }
 }

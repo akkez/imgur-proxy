@@ -1,39 +1,15 @@
-// common.js — shared constants and the URL parse/replace engine.
-// Loaded first in every context: background (Firefox array / Chrome importScripts),
-// content scripts, and the options page. Classic script — no import/export.
-
 const browserAPI = globalThis.browser || globalThis.chrome;
+const log = (...args) => console.debug("[Imgur Proxy]", ...args);
+const warn = console.warn;
+const RELAY = "__RELAY__";
+const DDG = "https://external-content.duckduckgo.com/iu/?u=";
+const DEFAULT_REDIRECT_TEMPLATE = DDG + "{fullUrl.urlencode}";
+const DEFAULT_ROUTING = {
+  relayUrl: RELAY,
+  redirectTemplate: DEFAULT_REDIRECT_TEMPLATE,
+  useRelay: true,
+};
 
-const STORAGE_KEY = "redirectTemplate";
-
-// Default: route every Imgur image through the DuckDuckGo image proxy gate,
-// with the original Imgur URL percent-encoded into the `u` parameter.
-const DEFAULT_REDIRECT_TEMPLATE =
-  "https://external-content.duckduckgo.com/iu/?u={fullUrl.urlencode}";
-
-// Hosts whose requests we proxy. i.imgur.com is Imgur's image/media CDN — the
-// host that serves geoblocked content. Add more here to widen the scope.
-const PROXIED_HOSTS = ["i.imgur.com"];
-
-const LOG_PREFIX = "[imgur-proxy]";
-function log(...args) {
-  console.log(LOG_PREFIX, ...args);
-}
-function warn(...args) {
-  console.warn(LOG_PREFIX, ...args);
-}
-
-// ---------------------------------------------------------------------------
-// Parse engine: decompose a URL into the variables a template can reference.
-//   https://i.imgur.com:443/a/b.jpg?w=600
-//     fullUrl  = "https://i.imgur.com:443/a/b.jpg?w=600" (exact input)
-//     scheme   = "https"
-//     hostname = "i.imgur.com"
-//     port     = "443"
-//     host     = "i.imgur.com:443"  (hostname[:port])
-//     urlPath  = "a/b.jpg"          (no leading slash)
-//     urlQuery = "w=600"            (no leading "?"; "" when absent)
-// ---------------------------------------------------------------------------
 function parseUrlVars(rawUrl) {
   const url = new URL(rawUrl);
   return {
@@ -65,13 +41,15 @@ function applyTemplate(template, vars) {
   return template.replace(TEMPLATE_TOKEN_RE, (match, expr) => {
     const parts = expr.split(".").map((p) => p.trim());
     const name = parts[0];
-    if (!(name in vars)) {
+    if (!Object.hasOwn(vars, name)) {
       warn(`unknown template variable "{${expr}}" -> ""`);
       return "";
     }
     let value = String(vars[name] ?? "");
     for (const filterName of parts.slice(1)) {
-      const filter = TEMPLATE_FILTERS[filterName];
+      const filter =
+        Object.hasOwn(TEMPLATE_FILTERS, filterName) &&
+        TEMPLATE_FILTERS[filterName];
       if (!filter) {
         warn(`unknown filter ".${filterName}" in "{${expr}}" -> ignored`);
         continue;
@@ -87,75 +65,245 @@ function renderRedirect(rawUrl, template) {
   return applyTemplate(template, parseUrlVars(rawUrl));
 }
 
-// Fill an element with "fromUrl → toUrl", both as clickable links.
-// Only used from pages with a DOM (options, onboarding), never the worker.
-function setLinkedPreview(el, fromUrl, toUrl) {
-  const link = (href) => {
-    const a = document.createElement("a");
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = href;
-    return a;
+function proxyURL(raw) {
+  const url = new URL(raw);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol !== "https:" && !(local && url.protocol === "http:"))
+    throw Error("Use HTTPS or a local development server.");
+  if (url.username || url.password || /(^|\.)imgur\.com$/i.test(url.hostname))
+    throw Error(
+      "Choose a proxy outside imgur.com without embedded credentials.",
+    );
+  return url;
+}
+
+function relayOrigin(raw) {
+  const url = proxyURL(raw);
+  if (url.href !== url.origin + "/")
+    throw Error(
+      "Enter just the Worker origin, without a path, query or fragment.",
+    );
+  return url.origin;
+}
+
+function imageTarget(raw, template) {
+  return proxyURL(renderRedirect(raw, template)).href;
+}
+
+async function readRouting() {
+  const config = await browserAPI.storage.local.get(DEFAULT_ROUTING);
+  if (browserAPI.runtime.getManifest().manifest_version === 3)
+    config.redirectTemplate = DEFAULT_REDIRECT_TEMPLATE;
+  return config;
+}
+
+const pages = String.raw`(?:(?:www|m)\.)?imgur\.com`;
+const cdn = String.raw`(?:i|p|img)\.imgur\.com`;
+const media = "(?:" + pages + "|" + cdn + ")";
+const imageTypes = [
+  "image",
+  "main_frame",
+  "sub_frame",
+  "xmlhttprequest",
+  "other",
+];
+const frameTypes = ["main_frame", "sub_frame"];
+const imageExt = String.raw`\.(?:jpe?g|png|gif|webp|avif|bmp|apng)`;
+const file = "[a-zA-Z0-9]+";
+const tail = String.raw`(?:\?.*)?$`;
+const routes = [
+  {
+    host: media,
+    path: "(" + file + "\\.(?:mp4|webm|gifv))",
+    types: [...frameTypes, "media", "xmlhttprequest"],
+  },
+  {
+    host: media,
+    path: "(" + file + imageExt + ")",
+    image: "i.imgur.com",
+    types: imageTypes,
+  },
+  {
+    host: cdn,
+    path: "(" + file + ")",
+    image: "i.imgur.com",
+    suffix: ".jpg",
+    types: imageTypes,
+  },
+  {
+    host: String.raw`i\.stack\.imgur\.com`,
+    path: "(" + file + imageExt + ")",
+    image: "i.stack.imgur.com",
+    types: imageTypes,
+  },
+].map((r) => ({ ...r, pattern: "^https?://" + r.host + "/" + r.path + tail }));
+const excluded =
+  "^https?://" +
+  pages +
+  "/(?:upload|signin|logout|register|account|settings|login|authorize|oauth2)/?" +
+  tail;
+const skip = new RegExp(excluded, "i");
+const rules = routes.map((r) => ({ ...r, re: new RegExp(r.pattern, "i") }));
+
+function pageAPI(raw, relayUrl = RELAY) {
+  const u = new URL(raw);
+  if (
+    !/^https?:$/.test(u.protocol) ||
+    !/^(?:(?:www|m)\.)?imgur\.com$/i.test(u.host) ||
+    skip.test(raw)
+  )
+    return;
+  const path = u.pathname;
+  if (
+    !/^\/(?:(?:(?:gallery|a|t|r|user)\/[a-zA-Z0-9_-]+|[a-zA-Z0-9]{5,10})(?:\/embed)?\/?)?$/i.test(
+      path,
+    )
+  )
+    return;
+  const api = new URL(relayUrl + "/v1" + path);
+  if (/^\/search\/?$/i.test(path) && u.searchParams.has("q"))
+    api.searchParams.set("q", u.searchParams.get("q").slice(0, 120));
+  if (
+    /^\/(?:a\/|gallery\/|[a-z0-9]{5,10}\/?$)/i.test(path) &&
+    !/^\/search\/?$/i.test(path)
+  )
+    api.searchParams.set("meta", "1");
+  const sort = u.searchParams.get("sort");
+  if (
+    (path === "/" || /^\/t\//i.test(path)) &&
+    (sort === "new" || sort === "top")
+  )
+    api.searchParams.set("sort", sort);
+  const n = u.searchParams.get("page");
+  if (n && /^\d{1,3}$/.test(n)) api.searchParams.set("page", n);
+  return api.href;
+}
+
+function redirectFor(
+  { url, type, method },
+  {
+    relayUrl = RELAY,
+    redirectTemplate = DEFAULT_REDIRECT_TEMPLATE,
+    useRelay = true,
+  } = DEFAULT_ROUTING,
+) {
+  if (!["GET", "HEAD"].includes(method) || skip.test(url)) return;
+  for (const rule of rules) {
+    if (!rule.types.includes(type)) continue;
+    const m = rule.re.exec(url);
+    if (!m) continue;
+    if (!rule.image) {
+      if (!useRelay) {
+        // Without the relay, direct video links still make sense as a regular
+        // imgur post page. Embedded media is left to the site itself.
+        if (!frameTypes.includes(type)) return;
+        return "https://imgur.com/" + m[1].replace(/\.(?:mp4|webm|gifv)$/i, "");
+      }
+      return relayUrl + "/" + m[1];
+    }
+    const canonical =
+      "https://" +
+      rule.image +
+      "/" +
+      m[1] +
+      (rule.suffix || "") +
+      new URL(url).search;
+    try {
+      return imageTarget(
+        redirectTemplate === DEFAULT_REDIRECT_TEMPLATE ? canonical : url,
+        redirectTemplate,
+      );
+    } catch {
+      return;
+    }
+  }
+}
+
+function chromeRules(relayUrl = RELAY, useRelay = true) {
+  const condition = {
+    requestMethods: ["get", "head"],
+    isUrlFilterCaseSensitive: false,
   };
-  el.textContent = "";
-  el.append(link(fromUrl), document.createTextNode("  →  "), link(toUrl));
+  return [
+    {
+      id: 1,
+      priority: 100,
+      action: { type: "allow" },
+      condition: {
+        ...condition,
+        regexFilter: excluded,
+        resourceTypes: frameTypes,
+      },
+    },
+    ...[
+      ["i.imgur.com", "w", "h"],
+      ["i.stack.imgur.com", "s", "g"],
+    ].map(([host, first, second], i) => ({
+      id: 100 + i,
+      priority: 70,
+      action: {
+        type: "redirect",
+        redirect: {
+          regexSubstitution:
+            DDG +
+            encodeURIComponent("https://" + host + "/") +
+            "\\1%3F" +
+            first +
+            "%3D\\2%26" +
+            second +
+            "%3D\\3",
+        },
+      },
+      condition: {
+        ...condition,
+        resourceTypes: imageTypes,
+        regexFilter:
+          "^https?://" +
+          host.replaceAll(".", "\\.") +
+          "/(" +
+          file +
+          imageExt +
+          ")\\?" +
+          first +
+          "=([0-9]+)&" +
+          second +
+          "=([0-9]+)$",
+      },
+    })),
+    ...routes.map((rule, i) => {
+      const off = !rule.image && !useRelay;
+      return {
+        id: i + 2,
+        priority: 50 - i,
+        action: {
+          type: "redirect",
+          redirect: {
+            regexSubstitution: off
+              ? "https://imgur.com/\\1"
+              : rule.image
+                ? DDG +
+                  encodeURIComponent("https://" + rule.image + "/") +
+                  "\\1" +
+                  (rule.suffix || "")
+                : relayUrl + "/\\1",
+          },
+        },
+        condition: {
+          ...condition,
+          regexFilter: off
+            ? "^https?://" +
+              rule.host +
+              "/(" +
+              file +
+              ")\\.(?:mp4|webm|gifv)" +
+              tail
+            : rule.pattern,
+          resourceTypes: off ? frameTypes : rule.types,
+        },
+      };
+    }),
+  ];
 }
-
-// ---------------------------------------------------------------------------
-// Chrome MV3 helper: compile a template into a declarativeNetRequest
-// regexSubstitution. DNR cannot run filters (no percent-encoding etc.), so a
-// template that uses any filter — including the urlencode default — returns
-// null and must fall back to the Firefox build. Filterless templates that only
-// reference capturable parts compile to a redirect rule.
-// ---------------------------------------------------------------------------
-const DNR_CAPTURE_MAP = {
-  fullUrl: "\\0",
-  scheme: "\\1",
-  host: "\\2",
-  hostname: "\\2",
-  urlPath: "\\3",
-  urlQuery: "\\4",
-};
-const DNR_REGEX_FILTER = "^(\\w+):\\/\\/([^/]+)/([^?]*)(?:\\?(.*))?$";
-
-function compileTemplateToDnr(template) {
-  for (const [, expr] of template.matchAll(TEMPLATE_TOKEN_RE)) {
-    const name = expr.trim();
-    if (name.includes(".") || !(name in DNR_CAPTURE_MAP)) return null;
-  }
-  const regexSubstitution = template
-    .replace(/\\/g, "\\\\")
-    .replace(TEMPLATE_TOKEN_RE, (_, expr) => DNR_CAPTURE_MAP[expr.trim()]);
-  return { regexFilter: DNR_REGEX_FILTER, regexSubstitution };
-}
-
-// ---------------------------------------------------------------------------
-// Storage
-// ---------------------------------------------------------------------------
-async function getRedirectTemplate() {
-  try {
-    const result = await browserAPI.storage.local.get(STORAGE_KEY);
-    const value = result && result[STORAGE_KEY];
-    return typeof value === "string" && value.trim() ? value : DEFAULT_REDIRECT_TEMPLATE;
-  } catch (e) {
-    warn("failed to read template from storage, using default", e);
-    return DEFAULT_REDIRECT_TEMPLATE;
-  }
-}
-
-async function setRedirectTemplate(template) {
-  await browserAPI.storage.local.set({ [STORAGE_KEY]: template });
-}
-
-// ---------------------------------------------------------------------------
-// Stats: count of successful Imgur image replaces (redirects we actually did).
-//   total    — all time
-//   today    — current local day
-//   day      — local YYYY-MM-DD the `today` counter belongs to
-//   firstDay — local YYYY-MM-DD of the very first replace
-// On the first calendar day total === today, so the UI shows a single number.
-// ---------------------------------------------------------------------------
 const STATS_KEY = "stats";
 
 function localDayString() {
@@ -171,7 +319,8 @@ function emptyStats() {
 
 // Apply day rollover for display/accounting without persisting.
 function normalizeStats(stats) {
-  const s = stats && typeof stats.total === "number" ? { ...stats } : emptyStats();
+  const s =
+    stats && typeof stats.total === "number" ? { ...stats } : emptyStats();
   const today = localDayString();
   if (s.day !== today) {
     s.day = today;
@@ -203,4 +352,12 @@ async function addReplaces(n) {
 // Whether the all-time number is still equal to today's (only the first day).
 function isFirstDay(stats) {
   return stats.firstDay === localDayString();
+}
+
+async function installChromeRules(relayUrl, useRelay = true) {
+  const dnr = browserAPI.declarativeNetRequest;
+  await dnr.updateDynamicRules({
+    removeRuleIds: (await dnr.getDynamicRules()).map((r) => r.id),
+    addRules: chromeRules(relayUrl, useRelay),
+  });
 }

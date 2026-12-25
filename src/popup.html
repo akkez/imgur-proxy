@@ -1,12 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta charset="utf-8" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="wrap">
       <h1>Imgur Proxy</h1>
+      <img
+        class="routes"
+        width="320"
+        height="98"
+        src="images.svg"
+        alt="Images via DuckDuckGo."
+      />
 
       <section class="stats" id="stats">
         <div class="primary">
@@ -14,7 +22,7 @@
           <span class="primary-label" id="stat-primary-label"></span>
         </div>
         <div class="secondary" id="stat-secondary" hidden>
-          <span id="stat-secondary-num">—</span> imgur images unblocked all-time
+          <span id="stat-secondary-num">—</span> total
         </div>
       </section>
 
@@ -23,7 +31,8 @@
         <p class="site-state" id="site-state"></p>
         <button id="toggle-site" disabled>…</button>
         <p class="all-hint" id="all-hint">
-          Allow access to all sites at once, so you don't approve each one individually.
+          Allow access to all sites at once, so you don't approve each one
+          individually.
         </p>
         <button id="toggle-all">…</button>
       </section>

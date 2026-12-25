@@ -1,6 +1,10 @@
 :root {
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   --green: #1b8a5a;
 }
 
@@ -12,7 +16,7 @@ body {
 
 /* Pin-to-toolbar callout, fixed to the top-right corner */
 .pin-callout {
-  position: fixed;
+  position: absolute;
   top: 0.5rem;
   right: 3rem;
   width: 14rem;
@@ -28,8 +32,13 @@ body {
 }
 
 @keyframes nudge {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(6px, -6px); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6px, -6px);
+  }
 }
 
 .pin-text {
@@ -37,17 +46,6 @@ body {
   font-size: 0.85rem;
   font-weight: 600;
   color: #f5b301;
-}
-
-.puzzle-inline {
-  height: 1.15em;
-  width: auto;
-  vertical-align: -0.2em;
-}
-
-/* Default (dark theme): show the white icon, hide the black one. */
-.puzzle-on-light {
-  display: none;
 }
 
 main {
@@ -62,11 +60,6 @@ header {
 h1 {
   margin: 0 0 0.3rem;
   font-size: 1.7rem;
-}
-
-.sub {
-  margin: 0;
-  opacity: 0.8;
 }
 
 .card {
@@ -84,70 +77,6 @@ h2 {
   gap: 0.55rem;
 }
 
-.num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: var(--green);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 700;
-  flex: none;
-}
-
-ul {
-  padding-left: 1.2rem;
-}
-
-li {
-  margin: 0.3rem 0;
-}
-
-.required {
-  display: block;
-  margin-top: 0.25rem;
-  color: #f5b301;
-  font-weight: 700;
-}
-
-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.6rem 0.7rem;
-  font-size: 0.95rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  border: 1px solid rgba(128, 128, 128, 0.5);
-  border-radius: 0.4rem;
-  resize: vertical;
-}
-
-.preview {
-  margin: 0.5rem 0 0.8rem;
-  font-size: 0.8rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  word-break: break-all;
-  opacity: 0.75;
-}
-
-.preview a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.actions {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.hint {
-  margin: 0.8rem 0 0;
-  font-size: 0.82rem;
-  opacity: 0.7;
-}
-
 button {
   padding: 0.55rem 1.1rem;
   font-size: 0.95rem;
@@ -158,57 +87,82 @@ button {
   color: #fff;
 }
 
-button.secondary {
-  background: rgba(128, 128, 128, 0.22);
-  color: inherit;
-}
-
 button.danger {
   background: #b3402f;
   color: #fff;
 }
 
-.perm-status,
-.status {
-  font-size: 0.85rem;
-  color: var(--green);
-  min-height: 1.2em;
+.routes {
+  display: block;
+  background: #112526;
+  border-radius: 14px;
+  width: 100%;
+  height: auto;
+  max-width: 390px;
+  margin: 12px auto;
 }
 
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgba(128, 128, 128, 0.18);
-  padding: 0.05rem 0.3rem;
-  border-radius: 0.25rem;
+a {
+  color: light-dark(#126c47, #80e7be);
+  text-underline-offset: 3px;
 }
-
+.card p:last-child,
+footer p:last-child {
+  margin-bottom: 0;
+}
+footer {
+  font-size: 0.95rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 48rem) and (max-width: 75rem) {
+  body {
+    padding-right: 18rem;
+  }
+}
 @media (max-width: 48rem) {
   .pin-callout {
-    position: static;
-    width: auto;
-    text-align: center;
-    margin-bottom: 1.5rem;
-    pointer-events: auto;
-  }
-  .pin-arrow {
-    margin: 0 auto;
-    transform: rotate(-30deg);
+    display: none;
   }
 }
-
-/* Yellow reads on the dark theme; switch to red on light backgrounds. */
+@media (max-width: 30rem) {
+  body {
+    padding: 1.25rem 1rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+.puzzle-inline {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.2em;
+}
+.puzzle-on-light {
+  display: none;
+}
 @media (prefers-color-scheme: light) {
-  .pin-text,
-  .required {
-    color: #e0322b;
-  }
-  .pin-arrow path {
-    stroke: #e0322b;
-  }
   .puzzle-on-dark {
     display: none;
   }
   .puzzle-on-light {
     display: inline;
   }
+  .pin-text {
+    color: #b12e23;
+  }
+  .pin-arrow path {
+    stroke: #b12e23;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-arrow {
+    animation: none;
+  }
+}
+
+header p {
+  font-size: 1.125rem;
 }

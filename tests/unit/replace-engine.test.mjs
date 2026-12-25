@@ -5,7 +5,7 @@ import {
   renderRedirect,
   parseUrlVars,
   DEFAULT_REDIRECT_TEMPLATE,
-} from "./load-engine.mjs";
+} from "../helpers/load-engine.mjs";
 
 const SAMPLE = "https://i.imgur.com/AbC123.jpg?w=600";
 

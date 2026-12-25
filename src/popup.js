@@ -26,11 +26,11 @@ function renderStats(stats) {
   if (isFirstDay(stats)) {
     // First calendar day: today === total, so show a single number.
     primaryNum.textContent = stats.total;
-    primaryLabel.textContent = "imgur images unblocked today";
+    primaryLabel.textContent = "requests today";
     secondary.hidden = true;
   } else {
     primaryNum.textContent = stats.today;
-    primaryLabel.textContent = "unblocked today";
+    primaryLabel.textContent = "requests today";
     secondaryNum.textContent = stats.total;
     secondary.hidden = false;
   }
@@ -52,17 +52,17 @@ function renderButtons() {
   if (!isWeb) {
     setBtn(siteBtn, "Unavailable", { disabled: true });
   } else if (isImgur) {
-    stateEl.textContent = "imgur — always active (built-in).";
+    stateEl.textContent = "Direct Imgur links are enabled.";
     setBtn(siteBtn, "Always on", { disabled: true });
   } else if (globalGranted) {
     stateEl.textContent = "Active via all-sites access.";
     setBtn(siteBtn, "On (all sites)", { disabled: true });
   } else if (siteGranted) {
-    stateEl.textContent = "imgur images on this website are unblocked.";
+    stateEl.textContent = "Enabled for Imgur content on this site.";
     setBtn(siteBtn, "Stop on this website", { variant: "danger" });
   } else {
-    stateEl.textContent = "imgur images on this website are not unblocked yet.";
-    setBtn(siteBtn, `Unblock images on ${currentHost}`);
+    stateEl.textContent = "Allow access to redirect embedded Imgur content.";
+    setBtn(siteBtn, `Unblock media on ${currentHost}`);
   }
 
   // --- all-sites button + its explainer ---
@@ -73,8 +73,8 @@ function renderButtons() {
   }
   // Explainer before granting, status line once granted — always above the button.
   allHint.textContent = globalGranted
-    ? "imgur images are unblocked on all websites."
-    : "Allow access to all sites at once, so you don't approve each one individually.";
+    ? "Imgur content is unblocked on all websites."
+    : "Enable embeds across all sites.";
 }
 
 async function refreshState() {
@@ -97,7 +97,9 @@ siteBtn.addEventListener("click", async () => {
     await refreshState();
   } else {
     // First await must be request() to stay inside the click gesture.
-    const ok = await browserAPI.permissions.request({ origins: [currentOrigin] });
+    const ok = await browserAPI.permissions.request({
+      origins: [currentOrigin],
+    });
     log("request", currentOrigin, "->", ok);
     if (ok) await reloadAndClose();
     else await refreshState();
@@ -120,12 +122,28 @@ allBtn.addEventListener("click", async () => {
 async function init() {
   renderStats(await getStats());
 
-  const tabs = await browserAPI.tabs.query({ active: true, currentWindow: true });
+  const tabs = await browserAPI.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
   currentTab = tabs[0] || null;
 
+  if (
+    currentTab &&
+    (await browserAPI.runtime.sendMessage({
+      type: "relay-used",
+      tabId: currentTab.id,
+    }))
+  ) {
+    const diagram = document.querySelector(".routes");
+    diagram.src = "routes.svg";
+    diagram.height = 124;
+    diagram.alt =
+      "Images via DuckDuckGo. Videos, posts and galleries via Cloudflare.";
+  }
   const url = currentTab && currentTab.url ? new URL(currentTab.url) : null;
   isWeb = !!url && /^https?:$/.test(url.protocol);
-  isImgur = isWeb && IMGUR_RE.test(url.hostname);
+  isImgur = isWeb && (IMGUR_RE.test(url.hostname) || url.origin === RELAY);
   currentHost = isWeb ? url.hostname : "";
   currentOrigin = isWeb && !isImgur ? `*://${url.hostname}/*` : null;
 

@@ -3,13 +3,17 @@ node_modules/
 
 # Build output
 dist/
-*.zip
 
-# Local-only notes (not published)
+# Local Wrangler state
+.wrangler/
+worker/.wrangler/
+
+# Local-only notes and scratch files
 vcs-ignored/
 
-# OS / editor cruft
+# OS / editor / logs
 .DS_Store
+__MACOSX/
 *.log
 .idea/
 .vscode/

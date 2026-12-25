@@ -3,7 +3,10 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const code = readFileSync(new URL("../src/common.js", import.meta.url), "utf8");
+const code = readFileSync(
+  new URL("../../src/common.js", import.meta.url),
+  "utf8"
+);
 
 const sandbox = { URL, console, encodeURIComponent, decodeURIComponent };
 vm.createContext(sandbox);
@@ -13,7 +16,7 @@ vm.createContext(sandbox);
 vm.runInContext(
   code +
     "\n;globalThis.__engine = { parseUrlVars, applyTemplate, renderRedirect," +
-    " compileTemplateToDnr, DEFAULT_REDIRECT_TEMPLATE, PROXIED_HOSTS, TEMPLATE_FILTERS };",
+    " DEFAULT_REDIRECT_TEMPLATE, TEMPLATE_FILTERS };",
   sandbox
 );
 
@@ -21,8 +24,6 @@ export const {
   parseUrlVars,
   applyTemplate,
   renderRedirect,
-  compileTemplateToDnr,
   DEFAULT_REDIRECT_TEMPLATE,
-  PROXIED_HOSTS,
   TEMPLATE_FILTERS,
 } = sandbox.__engine;

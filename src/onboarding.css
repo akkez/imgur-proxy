@@ -77,7 +77,13 @@ h2 {
   gap: 0.55rem;
 }
 
-button {
+a.settings {
+  display: inline-block;
+  text-decoration: none;
+}
+
+button,
+a.settings {
   padding: 0.55rem 1.1rem;
   font-size: 0.95rem;
   border: none;

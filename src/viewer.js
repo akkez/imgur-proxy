@@ -204,25 +204,21 @@
     return footer;
   }
   function renderRelayDisabled() {
-    form.remove();
-    document.title = "Cloudflare relay is off / imgur";
-    heading.textContent = "Cloudflare relay is turned off";
-    const note = el("div", null, { className: "relay-note" });
-    const first = el(
+    header.remove();
+    main.className = "relay-note";
+    document.title = heading.textContent = "Imgur is blocked in your region";
+    const note = el(
       "p",
-      "Sorry, Imgur Proxy can't show videos, posts or galleries while the Cloudflare Workers relay is turned off. Images still load through DuckDuckGo.",
+      "Sorry, we can’t show this page because the Cloudflare relay is off in your settings.",
     );
-    const second = el("p");
-    const settings = link("#", "extension settings");
+    const settings = link("#", "Open settings");
     settings.addEventListener("click", (event) => {
       event.preventDefault();
       Promise.resolve(
         browserAPI.runtime.sendMessage({ type: "open-options" }),
       ).catch(() => {});
     });
-    second.append("You can turn it back on in ", settings, ".");
-    note.append(first, second);
-    main.append(note, footer());
+    main.append(note, settings);
   }
   async function show() {
     const result = await browserAPI.runtime.sendMessage({

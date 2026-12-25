@@ -212,7 +212,7 @@ export function lookup(url) {
   if (/^\/search$/i.test(path))
     return {
       ...list,
-      title: q ? "Search · " + q : "Search",
+      title: q ? "Search: " + q : "Search",
       q,
       api: q
         ? "3/gallery/search/top/all/" + n + "?q=" + encodeURIComponent(q)

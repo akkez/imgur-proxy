@@ -49,17 +49,18 @@
             <code>urldecode</code>, <code>lower</code>, <code>upper</code>.
           </p>
         </details>
+        <hr />
       </section>
       <label class="toggle" for="use-relay">
         <input id="use-relay" type="checkbox" />
         Use Cloudflare Workers relay
       </label>
       <p class="hint">
-        On by default. Turn it off if you'd rather not send requests through
-        Cloudflare. Videos, posts and galleries won't load, but images still go
-        through DuckDuckGo.
+        For more privacy, turn this off to skip the Cloudflare relay.<br />
+        Only images will load, and only through DuckDuckGo.<br />
+        Imgur videos, posts, galleries and search will be unavailable.
       </p>
-      <label for="relay">Worker URL</label>
+      <label for="relay">Cloudflare Worker URL</label>
       <input
         id="relay"
         type="url"
@@ -68,8 +69,13 @@
         required
       />
       <p class="hint">
-        Use the default relay or your own compatible Cloudflare Worker for
-        videos, posts, galleries and search.
+        change to use your own Cloudflare Worker<br />
+        <a
+          href="https://github.com/akkez/imgur-proxy/tree/master/worker"
+          target="_blank"
+          rel="noopener noreferrer"
+          >relay source code</a
+        >
       </p>
       <div class="actions">
         <button id="save" disabled>Save</button>

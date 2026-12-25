@@ -130,19 +130,17 @@ figcaption {
   margin-top: 12px;
 }
 .relay-note {
-  max-width: 680px;
-  margin: 28px 0;
-  padding: 20px 24px;
-  border: 1px solid #30403e;
-  border-radius: 14px;
-  background: #162223;
+  max-width: 46ch;
+  padding: 32vh 12px 2rem;
+}
+.relay-note h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: normal;
 }
 .relay-note p {
-  margin: 0;
-  color: #c6d8d3;
-}
-.relay-note p + p {
-  margin-top: 10px;
+  margin: 0.5rem 0 1rem;
+  color: #b6c4c3;
 }
 .relay-note a {
   color: #6ee7b1;

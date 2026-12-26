@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>imgur proxy</title>
+    <link rel="icon" href="images/icon-128.png" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f8f9;
+        color: #19252b;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        width: min(440px, 90%);
+        margin: clamp(36px, 14vh, 150px) auto;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 32px;
+        letter-spacing: -1px;
+        margin: 0;
+      }
+      p {
+        margin: 18px 0 24px;
+        color: #46545b;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      a {
+        color: #106449;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      nav a {
+        background: #116347;
+        color: white;
+        text-align: center;
+        padding: 12px 4px;
+        border-radius: 9px;
+      }
+      nav a:hover {
+        background: #094e37;
+        text-decoration: none;
+      }
+      main > a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 0;
+      }
+      small {
+        font-weight: 400;
+        color: #51626a;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 26px 0 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #c9d2d6;
+      }
+      @media (max-width: 370px) {
+        nav {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>
+        <img src="images/icon-128.png" width="52" height="52" alt="" />imgur
+        proxy
+      </h1>
+      <p>View Imgur images, videos and galleries when Imgur is blocked</p>
+      <nav aria-label="Install the extension">
+        <a href="https://addons.mozilla.org/firefox/addon/imgur-proxy/"
+          >Add to Firefox</a
+        >
+        <a
+          href="https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga"
+          >Add to Chrome</a
+        >
+      </nav>
+      <a href="media-tests/index.html"
+        >Open benchmark <small>30+ tests</small></a
+      >
+      <h2>Development</h2>
+      <a href="popup-states/index.html"
+        >Extension popup states <small>12 examples</small></a
+      >
+    </main>
+  </body>
+</html>

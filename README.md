@@ -1,10 +1,6 @@
-<p align="center">
-  <img src="src/icon/icon-128.png" width="80" height="80" alt="Imgur Proxy">
-</p>
-
 # Imgur Proxy
 
-View Imgur images, videos and galleries in regions where Imgur is blocked.
+Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, with minimal permissions.
 
 - [Add to Firefox](https://addons.mozilla.org/firefox/addon/imgur-proxy/)
 - [Add to Chrome](https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga)

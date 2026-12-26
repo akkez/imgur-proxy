@@ -114,8 +114,41 @@ const failure = (status) =>
     status,
     headers: { "Cache-Control": "no-store" },
   });
-async function video(request, id, ext) {
-  const range = request.headers.get("Range");
+async function gifBody(body) {
+  if (!body) return null;
+  const reader = body.getReader();
+  const prefix = [];
+  let signature = "";
+  while (signature.length < 6) {
+    const { value, done } = await reader.read();
+    if (done) return null;
+    prefix.push(value);
+    signature += String.fromCharCode(
+      ...value.subarray(0, 6 - signature.length),
+    );
+  }
+  if (signature !== "GIF87a" && signature !== "GIF89a") {
+    await reader.cancel();
+    return null;
+  }
+  return new ReadableStream({
+    start(controller) {
+      for (const chunk of prefix) controller.enqueue(chunk);
+    },
+    async pull(controller) {
+      const { value, done } = await reader.read();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+}
+
+async function mediaFile(request, id, ext) {
+  const gif = ext === "gif";
+  const range = gif ? null : request.headers.get("Range");
   if (range && !/^bytes=(?:\d+-\d*|-\d+)$/.test(range)) return failure(416);
   const upstream = await fetch(
     "https://i.imgur.com/" + id + "." + (ext === "gifv" ? "mp4" : ext),
@@ -130,10 +163,13 @@ async function video(request, id, ext) {
       [404, 410, 416, 429].includes(upstream.status) ? upstream.status : 502,
     );
   const mime = upstream.headers.get("Content-Type") || "";
-  if (!/^video\/(mp4|webm)\b/i.test(mime)) return failure(502);
+  if (gif) {
+    if (upstream.status !== 200 || !/^image\/gif(?:;|$)/i.test(mime))
+      return failure(404);
+  } else if (!/^video\/(mp4|webm)\b/i.test(mime)) return failure(502);
   const headers = new Headers({
     "Content-Type": mime,
-    "Accept-Ranges": "bytes",
+    "Accept-Ranges": gif ? "none" : "bytes",
     "Access-Control-Allow-Origin": "*",
     "Cache-Control": "public, max-age=86400",
     "X-Content-Type-Options": "nosniff",
@@ -147,10 +183,15 @@ async function video(request, id, ext) {
     if (!contentRange) return failure(502);
     headers.set("Content-Range", contentRange);
   }
-  return new Response(
-    upstream.body && !size ? capped(upstream.body, cap) : upstream.body,
-    { headers, status: upstream.status },
-  );
+  let body = upstream.body;
+  if (gif && request.method === "GET") {
+    body = await gifBody(body);
+    if (!body) return failure(404);
+  }
+  return new Response(body && !size ? capped(body, cap) : body, {
+    headers,
+    status: upstream.status,
+  });
 }
 
 export function lookup(url) {
@@ -170,7 +211,7 @@ export function lookup(url) {
   if (
     (kind === "gallery" ||
       kind === "a" ||
-      (/^\/[a-zA-Z0-9]+$/.test(path) &&
+      (/^\/(?:[\w-]{1,120}-)?[a-zA-Z0-9]+$/.test(path) &&
         !/^\/(search|upload|account|login|signin|logout|register|settings|oauth2|authorize)$/i.test(
           path,
         ))) &&
@@ -370,22 +411,23 @@ export default {
         headers: { Allow: "GET, HEAD" },
       });
     const url = new URL(request.url);
-    const m = /^\/([a-z0-9]{5,11})\.(mp4|webm|gifv)$/i.exec(url.pathname);
+    const m = /^\/([a-z0-9]{5,11})\.(mp4|webm|gifv|gif)$/i.exec(url.pathname);
     try {
       const cache = globalThis.caches?.default;
       const cacheURL = new URL(url);
       if (!m) cacheURL.searchParams.set("schema", "post3");
       const key = new Request(cacheURL, {
-        headers: m
-          ? request.headers.has("Range")
-            ? { Range: request.headers.get("Range") }
-            : {}
-          : {},
+        headers:
+          m && m[2].toLowerCase() !== "gif"
+            ? request.headers.has("Range")
+              ? { Range: request.headers.get("Range") }
+              : {}
+            : {},
       });
       let response = await cache?.match(key);
       if (!response) {
         response = m
-          ? await video(request, m[1], m[2].toLowerCase())
+          ? await mediaFile(request, m[1], m[2].toLowerCase())
           : await render(url, env, ctx);
         if (
           cache &&

@@ -1,6 +1,8 @@
 # Imgur Proxy relay
 
-This Cloudflare Worker handles videos, posts, galleries and search.
+This Cloudflare Worker handles original GIFs, videos, posts, galleries and search.
+
+`/<id>.gif` streams the original GIF from Imgur. The Worker checks the MIME type and GIF signature on GET and returns 404 for substitute images. It does not convert video.
 
 Choose a name in [wrangler.toml](wrangler.toml). From the repository root, run
 

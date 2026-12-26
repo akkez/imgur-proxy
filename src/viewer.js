@@ -88,27 +88,47 @@
       return;
     const file = item.id + "." + item.ext;
     const fig = el("figure");
-    if (item.kind === "video")
-      fig.append(
-        el("video", null, {
-          src: routing.relayUrl + "/" + file,
-          controls: true,
-          playsInline: true,
-          preload: "none",
-          poster: image(item.id + ".jpg"),
-        }),
-      );
-    else {
-      const a = link(image(file));
-      a.append(
-        el("img", null, {
-          src: a.href,
-          loading: "lazy",
-          alt: item.title || "",
-        }),
-      );
-      fig.append(a);
+    const gif = item.ext === "gif";
+    function picture() {
+      const target = image(file);
+      const a = link(gif ? routing.relayUrl + "/" + file : target);
+      const img = el("img", null, {
+        loading: "lazy",
+        alt: item.title || "",
+      });
+      if (gif) {
+        img.addEventListener(
+          "error",
+          () => {
+            a.href = target;
+            img.src = target;
+          },
+          { once: true },
+        );
+      }
+      img.src = a.href;
+      a.append(img);
+      return a;
     }
+    if (gif || item.kind === "video") {
+      const video = el("video", null, {
+        controls: true,
+        playsInline: true,
+        preload: gif ? "metadata" : "none",
+        poster: image(item.id + ".jpg"),
+      });
+      if (gif) {
+        video.muted = true;
+        video.loop = true;
+        video.autoplay = !matchMedia("(prefers-reduced-motion: reduce)")
+          .matches;
+        video.addEventListener("error", () => video.replaceWith(picture()), {
+          once: true,
+        });
+      }
+      video.src = routing.relayUrl + "/" + (gif ? item.id + ".mp4" : file);
+      fig.append(video);
+    } else fig.append(picture());
     const caption = el("figcaption");
     caption.append(el("b", item.title), " ", item.description || "");
     fig.append(caption);

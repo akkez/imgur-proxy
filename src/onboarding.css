@@ -77,6 +77,10 @@ h2 {
   gap: 0.55rem;
 }
 
+#allow-all + h2 {
+  padding-top: 1.25rem;
+}
+
 a.settings {
   display: inline-block;
   text-decoration: none;

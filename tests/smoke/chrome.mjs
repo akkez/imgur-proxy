@@ -51,6 +51,24 @@ try {
     sw.url().replace("background.js", "thank-you-for-installation.html"),
   );
   await page.waitForSelector("#allow-all:enabled");
+  const testsLink = page.locator(
+    'a[href="https://akkez.github.io/imgur-proxy/media-tests/"]',
+  );
+  assert.equal(await testsLink.getAttribute("target"), "_blank");
+  assert.equal(
+    await page.locator("#allow-all ~ p").innerText(),
+    "Run 20+ media tests in a new tab.",
+  );
+  assert.ok(
+    await page
+      .locator("#allow-all + h2")
+      .evaluate((el) => parseFloat(getComputedStyle(el).paddingTop) >= 16),
+  );
+  assert.equal(
+    await page.locator("#allow-all + h2").innerText(),
+    "Check that Imgur embeds load",
+  );
+  assert.equal(await page.locator("#allow-all ~ p a").count(), 1);
   assert.equal(
     await page.locator("header a").getAttribute("href"),
     "https://imgur.com/",
@@ -155,7 +173,7 @@ try {
     const v = document.createElement("video");
     v.muted = true;
     v.controls = true;
-    v.src = "https://i.imgur.com/1VkpwcL.mp4";
+    v.src = "https://i.imgur.com/1VkpwcL.gif";
     document.body.append(v);
     v.play();
   });
@@ -255,6 +273,90 @@ try {
     () => document.querySelector("video").currentTime > 0.1,
   );
   assert.ok(mediaRequests.length > 0);
+  const slug = "https://imgur.com/relaxing-music-cats-VgB8Q16";
+  await page.route(slug, (route) =>
+    route.fulfill({
+      status: 403,
+      contentType: "text/html",
+      body: "<h1>Content Not Available</h1><p>Content not available in your region.</p>",
+    }),
+  );
+  await page.goto(slug);
+  const animation = page.locator("figure video");
+  await animation.waitFor();
+  assert.equal(await animation.getAttribute("src"), relay + "/VgB8Q16.mp4");
+  await page.waitForFunction(() => {
+    const video = document.querySelector("figure video");
+    return video?.muted && video.loop && video.currentTime > 0;
+  });
+  await page.route(relay + "/VgB8Q16.mp4", (route) => route.abort());
+  await page.route(relay + "/VgB8Q16.gif", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.reload();
+  await page.waitForSelector(
+    'figure img[src*="duckduckgo.com"][src$="VgB8Q16.gif"]',
+    { state: "attached" },
+  );
+  await page.route("https://i.imgur.com/**", (route) => route.abort());
+  await page.route("https://i.stack.imgur.com/**", (route) => route.abort());
+  await page.route("https://p.imgur.com/**", (route) => route.abort());
+  await page.route("https://img.imgur.com/**", (route) => route.abort());
+  await page.route("https://imgur.com/CzXTtJV.jpg", (route) => route.abort());
+  await page.goto(
+    new URL("../../docs/media-tests/index.html", import.meta.url).href,
+  );
+  assert.equal(await page.locator(".matrix article").count(), 20);
+  const samples = ["aKM2cc1", "GlHuw", "83VTGG5", "VgB8Q16"];
+  const mediaLinks = await page.locator(".matrix article a").allTextContents();
+  for (const [row, suffix] of [
+    ".gif",
+    ".gif",
+    ".gifv",
+    ".mp4",
+    "h.jpg",
+  ].entries()) {
+    assert.deepEqual(
+      mediaLinks.slice(row * 4, row * 4 + 4),
+      samples.map((id) => "https://i.imgur.com/" + id + suffix),
+    );
+  }
+  const labels = await page.locator(".matrix small").allTextContents();
+  assert.deepEqual(
+    labels.slice(0, 4).map((text) => text.slice(text.indexOf("("))),
+    ["(13.61 kB JPEG)", "(48.54 kB)", "(5.00 MB)", "(18.14 MB)"],
+  );
+  assert.ok(labels.slice(4).every((text) => !text.includes("MB")));
+  assert.ok(
+    await page
+      .locator("main a")
+      .evaluateAll((links) =>
+        links.every((a) => a.textContent === a.href && a.target === "_blank"),
+      ),
+  );
+  assert.equal(await page.locator('.links a[href="' + slug + '"]').count(), 1);
+  assert.equal(await page.locator('.links a[href$="/upload"]').count(), 0);
+  assert.equal(await page.title(), "imgur media tests");
+  assert.equal(await page.locator("h1").innerText(), "imgur media tests");
+  assert.equal(await page.locator(".matrix > strong").count(), 0);
+  assert.equal(await page.locator(".links").count(), 1);
+  assert.deepEqual(
+    await page.locator('main a[href$=".webm"]').allTextContents(),
+    ["https://i.imgur.com/GlHuw.webm"],
+  );
+  assert.equal(await page.locator('video[src$="aKM2cc1.mp4"]').count(), 1);
+  assert.match(
+    await page.locator("output").innerText(),
+    /^\d+ of 39 loaded \/ \d+ failed \/ \d+ pending$/,
+  );
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Chrome: rules, popup, search, image and relay reset passed.");
 } finally {

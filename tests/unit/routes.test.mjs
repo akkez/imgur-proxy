@@ -412,3 +412,50 @@ test("album counts and post tags use the original response", async (t) => {
   ]);
   assert.equal(mock.mock.calls.length, 2);
 });
+
+test("GIF media requests use MP4 only when the relay is enabled", () => {
+  for (const useRelay of [true, false]) {
+    const relayUrl = "https://relay.example";
+    const list = engine.chromeRules(relayUrl, useRelay);
+    for (const type of ["media", "image", "main_frame", "sub_frame"]) {
+      const url = "https://i.imgur.com/GlHuw.GIF";
+      const target =
+        type === "media"
+          ? useRelay
+            ? relayUrl + "/GlHuw.mp4"
+            : undefined
+          : DDG + encodeURIComponent(url);
+      assert.equal(
+        engine.redirectFor(
+          { type, url, method: "GET" },
+          { relayUrl, useRelay },
+        ),
+        target,
+      );
+      assert.equal(chrome(url, type, list), target);
+    }
+  }
+  const url = "https://i.imgur.com/VgB8Q16.gif?x=1";
+  assert.equal(chrome(url, "media"), RELAY + "/VgB8Q16.mp4");
+  assert.equal(
+    engine.redirectFor({ type: "media", url, method: "HEAD" }),
+    RELAY + "/VgB8Q16.mp4",
+  );
+});
+
+test("post slugs resolve to the original case-sensitive media ID", () => {
+  const slug = "relaxing-music-cats-VgB8Q16";
+  for (const tail of ["", "/", "?x=1", "/embed?pub=true"]) {
+    const path = "/" + slug + tail;
+    const api = engine.pageAPI("https://imgur.com" + path);
+    assert.equal(api, engine.pageAPI("https://imgur.com/VgB8Q16" + tail));
+    assert.equal(
+      lookup(new URL(RELAY + "/v1" + path)).api,
+      "post/v1/media/VgB8Q16?include=media,account",
+    );
+  }
+  assert.equal(
+    engine.pageAPI("https://imgur.com/upload/foo-VgB8Q16"),
+    undefined,
+  );
+});

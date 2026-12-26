@@ -111,6 +111,8 @@ const frameTypes = ["main_frame", "sub_frame"];
 const imageExt = String.raw`\.(?:jpe?g|png|gif|webp|avif|bmp|apng)`;
 const file = "[a-zA-Z0-9]+";
 const tail = String.raw`(?:\?.*)?$`;
+const gifMedia = "^https?://" + media + "/(" + file + ")\\.gif" + tail;
+const gifMediaRE = new RegExp(gifMedia, "i");
 const routes = [
   {
     host: media,
@@ -153,7 +155,10 @@ function pageAPI(raw, relayUrl = RELAY) {
     skip.test(raw)
   )
     return;
-  const path = u.pathname;
+  const path = u.pathname.replace(
+    /^\/[\w-]{1,120}-([a-zA-Z0-9]{5,10})(?=\/(?:embed\/?)?$|$)/i,
+    "/$1",
+  );
   if (
     !/^\/(?:(?:(?:gallery|a|t|r|user)\/[a-zA-Z0-9_-]+|[a-zA-Z0-9]{5,10})(?:\/embed)?\/?)?$/i.test(
       path,
@@ -188,6 +193,10 @@ function redirectFor(
   } = DEFAULT_ROUTING,
 ) {
   if (!["GET", "HEAD"].includes(method) || skip.test(url)) return;
+  if (type === "media" && useRelay) {
+    const gif = gifMediaRE.exec(url);
+    if (gif) return relayUrl + "/" + gif[1] + ".mp4";
+  }
   for (const rule of rules) {
     if (!rule.types.includes(type)) continue;
     const m = rule.re.exec(url);
@@ -270,6 +279,23 @@ function chromeRules(relayUrl = RELAY, useRelay = true) {
           "=([0-9]+)$",
       },
     })),
+    ...(useRelay
+      ? [
+          {
+            id: 102,
+            priority: 60,
+            action: {
+              type: "redirect",
+              redirect: { regexSubstitution: relayUrl + "/\\1.mp4" },
+            },
+            condition: {
+              ...condition,
+              regexFilter: gifMedia,
+              resourceTypes: ["media"],
+            },
+          },
+        ]
+      : []),
     ...routes.map((rule, i) => {
       const off = !rule.image && !useRelay;
       return {

@@ -25,7 +25,7 @@ Node.js 22+. No `npm install` needed.
 
 ```sh
 npm test
-npm run zip
+npm run build
 ```
 
 - Firefox — load `dist/firefox/manifest.json` from `about:debugging#/runtime/this-firefox`.

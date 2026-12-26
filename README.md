@@ -1,7 +1,15 @@
+<p align="center">
+  <img src="src/icon/icon-128.png" width="128" height="128" alt="Imgur Proxy">
+</p>
+
 # Imgur Proxy
 
 Unblocks Imgur videos, photos and galleries. Privacy-focused, with minimal
 permissions.
+
+![Embedded Imgur images on Cats blog](screenshots/02-embeds.png)
+
+![Imgur search results for cats](screenshots/03-search.png)
 
 - Videos, photos, posts, galleries, feeds, tags, profiles and search load
   through DuckDuckGo and Cloudflare.

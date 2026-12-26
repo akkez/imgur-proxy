@@ -1,140 +1,159 @@
-:root {
-  color-scheme: light dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+[hidden] {
+  display: none !important;
 }
-
 body {
+  width: 322px;
+  padding: 15px;
   margin: 0;
-  width: 320px;
+  background: #1d1c23;
+  color: #fafaff;
+  font: 14px system-ui;
 }
-
-.wrap {
-  padding: 12px;
-}
-
-h1 {
-  margin: 0 0 0.75rem;
-  font-size: 1.05rem;
-}
-
-.stats {
-  background: rgba(27, 138, 90, 0.12);
-  border-radius: 0.5rem;
-  padding: 6px 10px;
-  margin-bottom: 1rem;
-}
-
-.primary {
+header,
+section,
+footer,
+#hint {
   display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-
-#stat-primary-num {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #1b8a5a;
-  line-height: 1;
-}
-
-.primary-label {
-  font-size: 0.8rem;
-  opacity: 0.85;
-}
-
-.secondary {
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-#stat-secondary-num {
-  font-weight: 600;
-  opacity: 1;
-}
-
-.site-host {
+h1 {
+  font-size: 16px;
+  letter-spacing: -0.4px;
   margin: 0;
-  font-weight: 600;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  word-break: break-all;
+  white-space: nowrap;
 }
-
-.site-state {
-  margin: 0.2rem 0 0.7rem;
-  font-size: 0.82rem;
-  opacity: 0.75;
-}
-
-button {
-  width: 100%;
-  padding: 8px;
-  font-size: 14px;
-  border: none;
-  border-radius: 0.45rem;
-  cursor: pointer;
-  background: #1b8a5a;
-  color: #fff;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-button.secondary {
-  background: rgba(128, 128, 128, 0.22);
-  color: inherit;
-}
-
-button.alt {
-  background: #146647;
-  color: #fff;
-}
-
-button.danger {
-  background: #b3402f;
-  color: #fff;
-}
-
-.all-hint {
-  margin: 10px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  opacity: 0.7;
+#stats {
+  font-size: 12px;
+  text-align: right;
+  color: #c3c4cf;
   text-wrap: balance;
 }
-
-/* Guarantees a gap between the two buttons whether or not the hint shows. */
-#toggle-all {
-  margin-top: 0.8rem;
+section {
+  margin: 14px 0 10px;
+}
+#site-host {
+  overflow-wrap: anywhere;
+}
+#site-state {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #babac4;
+}
+#site-state.on {
+  color: #81edc2;
+}
+#site-state.off {
+  color: #ffc486;
 }
 .routes {
   display: block;
-  background: #112526;
-  border-radius: 14px;
   width: 100%;
-  height: auto;
-  max-width: 390px;
-  margin: 8px auto;
-}
-#toggle-all {
-  margin-top: 6px;
-}
-.site-host {
-  font-size: 13px;
-}
-.stats {
-  margin-bottom: 10px;
-}
-.all-hint {
+  background: #112827;
+  border-radius: 12px;
+  text-anchor: middle;
   font-size: 12px;
+  font-weight: 550;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-h1 {
+#images {
+  color: #72e6b9;
+}
+#videos {
+  color: #99c6ff;
+}
+.unplugged,
+.connected {
+  stroke-width: 2.3;
+}
+.connected {
+  stroke: currentColor;
+  opacity: 0;
+}
+#images text,
+#videos text {
+  fill: #a5b8ba;
+}
+#images.on text,
+#videos.on text {
+  fill: currentColor;
+}
+.on .plug {
+  transform: translateX(11px);
+}
+.on .socket {
+  transform: translateX(-8px);
+}
+.on .unplugged {
+  opacity: 0;
+}
+.on .connected {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate :is(.plug, .socket) {
+    transition: transform 200ms ease 120ms;
+  }
+  .animate .on :is(.plug, .socket) {
+    transition-delay: 0ms;
+  }
+  .animate :is(.connected, .unplugged, text) {
+    transition:
+      opacity 120ms,
+      fill 120ms;
+  }
+  .animate .on :is(.connected, .unplugged, text) {
+    transition-delay: 200ms;
+  }
+}
+footer,
+#hint {
+  margin-top: 12px;
+}
+button {
+  font: 550 13px system-ui;
+  background: #32313b;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+button.allow {
+  background: #7ae6bb;
+  color: #102b26;
+}
+button.link {
+  background: transparent;
+  color: #b6d4ff;
+  padding: 3px 0;
+}
+button:hover {
+  filter: brightness(1.14);
+}
+button.link:hover {
+  text-decoration: underline;
+}
+#hint,
+#system {
+  font-size: 13px;
+  color: #c7c6cf;
+}
+#system {
+  padding: 30px 8px;
+  text-align: center;
+  border-radius: 12px;
+  background: #262732;
+}
+#system strong {
+  display: block;
   margin-bottom: 8px;
-  font-size: 15px;
+  color: white;
+}
+#site-host.long {
+  font-size: 13px;
+  font-weight: 550;
 }

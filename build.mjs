@@ -71,13 +71,6 @@ function build(name, { zip } = {}) {
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(join(src, file), dest);
   }
-  const diagram = readFileSync(join(src, "routes.svg"), "utf8");
-  writeFileSync(
-    join(out, "images.svg"),
-    diagram
-      .replace(/<g id="relay"[\s\S]*?<\/g>/, "")
-      .replace("320 124", "320 98"),
-  );
   const viewer = join(out, "viewer.js");
   writeFileSync(
     viewer,

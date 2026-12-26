@@ -150,9 +150,21 @@ try {
   assert.equal(await page.isChecked("#use-relay"), true);
   assert.equal(await activeRelay(), relay + "/\\1");
   await page.goto(sw.url().replace("background.js", "popup.html"));
-  await page.waitForSelector("#toggle-site:not(:has-text('…'))");
-  assert.ok(
-    (await page.locator(".routes").getAttribute("src")) === "images.svg",
+  await page.waitForSelector("#system");
+  assert.equal(await page.isVisible(".routes"), false);
+  assert.equal(await page.isVisible("#toggle-site"), false);
+  await page.evaluate(async () => {
+    chrome.tabs.query = async () => [{ id: 1, url: "https://reddit.com/" }];
+    await init();
+  });
+  assert.equal(await page.textContent("#site-state"), "Embeds off");
+  assert.equal(await page.textContent("#toggle-site"), "Allow on this site");
+  await page.evaluate(() =>
+    renderStats({ today: 123456, total: 123456789, firstDay: "2000-01-01" }),
+  );
+  assert.equal(
+    await page.textContent("#stats"),
+    "123456 requests today (123456789 total)",
   );
   const nativeURL = "https://imgur.com/gallery/abcde";
   await page.route(nativeURL, (route) =>

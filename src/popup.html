@@ -1,42 +1,121 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <div class="wrap">
-      <h1>Imgur Proxy</h1>
-      <img
-        class="routes"
-        width="320"
-        height="98"
-        src="images.svg"
-        alt="Images via DuckDuckGo."
-      />
-
-      <section class="stats" id="stats">
-        <div class="primary">
-          <span id="stat-primary-num">—</span>
-          <span class="primary-label" id="stat-primary-label"></span>
-        </div>
-        <div class="secondary" id="stat-secondary" hidden>
-          <span id="stat-secondary-num">—</span> total
-        </div>
+    <header>
+      <h1>imgur proxy</h1>
+      <div id="stats"></div>
+    </header>
+    <main hidden>
+      <section>
+        <strong id="site-host"></strong
+        ><span role="status" id="site-state"></span>
       </section>
-
-      <section class="site">
-        <p class="site-host" id="site-host">…</p>
-        <p class="site-state" id="site-state"></p>
-        <button id="toggle-site" disabled>…</button>
-        <p class="all-hint" id="all-hint">
-          Allow access to all sites at once, so you don't approve each one
-          individually.
-        </p>
-        <button id="toggle-all">…</button>
-      </section>
-    </div>
+      <svg class="routes" viewBox="0 0 320 138" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient
+            id="cable"
+            gradientUnits="userSpaceOnUse"
+            x1="86"
+            x2="234"
+          >
+            <stop stop-color="#96a9ac" />
+            <stop offset=".29" stop-color="#ffc186" />
+            <stop offset=".71" stop-color="#ffc186" />
+            <stop offset="1" stop-color="#96a9ac" />
+          </linearGradient>
+          <pattern
+            id="brick"
+            width="20"
+            height="12"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              fill="#d88b6f"
+              d="M0 0h9v5H0zm10 0h9v5h-9zM0 6h4v5H0zm5 0h9v5H5zm10 0h5v5h-5z"
+            />
+          </pattern>
+          <path
+            id="wire"
+            d="M55 31C85 31 79 0 114 0H140M178 0H206C241 0 235 31 265 31"
+          />
+          <g id="plug" stroke="#ffc186" stroke-width="2" fill="#112827">
+            <path d="M140 0h-11M149 -3h5M149 3h5" />
+            <path d="M149 -6h-3Q140 -6 140 0T146 6h3Z" />
+          </g>
+          <g id="socket" stroke="#ffc186" stroke-width="2" fill="#112827">
+            <path d="M178 0h8" />
+            <path d="M168 -6h4Q178 -6 178 0T172 6h-4Z" />
+          </g>
+          <g id="connected">
+            <use href="#wire" />
+            <path d="M140 0H178M259 26l7 5-7 5" />
+          </g>
+        </defs>
+        <g id="images">
+          <text x="160" y="19"></text>
+          <g transform="translate(0 33)">
+            <g class="unplugged">
+              <use href="#wire" stroke="url(#cable)" />
+              <use class="plug" href="#plug" />
+              <use class="socket" href="#socket" />
+            </g>
+            <use class="connected" href="#connected" />
+          </g>
+        </g>
+        <g id="videos">
+          <text x="160" y="126"></text>
+          <g transform="translate(0 105) scale(1 -1)">
+            <g class="unplugged">
+              <use href="#wire" stroke="url(#cable)" />
+              <use class="plug" href="#plug" />
+              <use class="socket" href="#socket" />
+            </g>
+            <use class="connected" href="#connected" />
+          </g>
+        </g>
+        <g id="wall">
+          <path
+            stroke="#70918e"
+            stroke-dasharray="3 5"
+            d="M79 69H143M177 69H241"
+          />
+          <rect
+            x="150"
+            y="51"
+            width="20"
+            height="36"
+            rx="2"
+            fill="url(#brick)"
+          />
+        </g>
+        <g stroke="#e0f2ef" stroke-width="1.7">
+          <rect x="17" y="53" width="30" height="21" rx="3" />
+          <path d="M17 69h30M32 74v6m-8 0h16" />
+          <rect x="275" y="52" width="26" height="12" rx="3" />
+          <rect x="275" y="68" width="26" height="12" rx="3" />
+          <path d="M280 58h2m4 0h10m-16 16h2m4 0h10" />
+        </g>
+        <g fill="#e0f2ef" font-size="11">
+          <text x="32" y="96">You</text>
+          <text x="288" y="96">imgur.com</text>
+        </g>
+      </svg>
+      <div id="system" hidden>
+        <strong>imgur proxy can’t access this page</strong>No action needed
+      </div>
+      <footer hidden>
+        <button id="toggle-site"></button
+        ><button class="link" id="toggle-all">Allow on all sites…</button>
+      </footer>
+      <div id="hint" hidden>
+        <span></span><button id="settings" class="link" hidden>Settings</button>
+      </div>
+    </main>
     <script src="common.js"></script>
     <script src="popup.js"></script>
   </body>

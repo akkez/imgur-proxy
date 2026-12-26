@@ -1,161 +1,144 @@
-// popup.js — toolbar popup: value-prop stats + per-site / all-sites access toggles.
-
-const primaryNum = document.getElementById("stat-primary-num");
-const primaryLabel = document.getElementById("stat-primary-label");
-const secondary = document.getElementById("stat-secondary");
-const secondaryNum = document.getElementById("stat-secondary-num");
-
-const hostEl = document.getElementById("site-host");
-const stateEl = document.getElementById("site-state");
-const siteBtn = document.getElementById("toggle-site");
-const allBtn = document.getElementById("toggle-all");
-const allHint = document.getElementById("all-hint");
-
-const ALL_SITES = { origins: ["*://*/*"] };
-const IMGUR_RE = /(^|\.)imgur\.com$/i;
-
-let currentTab = null;
-let currentOrigin = null; // "*://host/*" or null when N/A (imgur / non-web)
-let currentHost = "";
-let isWeb = false;
-let isImgur = false;
-let globalGranted = false;
-let siteGranted = false; // specifically granted for this origin (not via *://*/*)
+const $ = (selector) => document.querySelector(selector);
+const allSites = { origins: ["*://*/*"] };
+const siteButton = $("#toggle-site");
+const allButton = $("#toggle-all");
+const diagram = $(".routes");
+let tab, siteAccess, videoEnabled;
+let globalGranted = false,
+  siteGranted = false;
 
 function renderStats(stats) {
-  if (isFirstDay(stats)) {
-    // First calendar day: today === total, so show a single number.
-    primaryNum.textContent = stats.total;
-    primaryLabel.textContent = "requests today";
-    secondary.hidden = true;
-  } else {
-    primaryNum.textContent = stats.today;
-    primaryLabel.textContent = "requests today";
-    secondaryNum.textContent = stats.total;
-    secondary.hidden = false;
-  }
+  const n = stats.today;
+  $("#stats").textContent =
+    n +
+    " " +
+    (n === 1 ? "request" : "requests") +
+    " today" +
+    (isFirstDay(stats) ? "" : " (" + stats.total + " total)");
 }
 
-function setBtn(el, label, { disabled = false, variant = "primary" } = {}) {
-  el.textContent = label;
-  el.disabled = disabled;
-  el.className = variant;
+function hint(message, settings = false) {
+  $("#hint").hidden = !message;
+  $("#hint span").textContent = message;
+  $("#settings").hidden = !settings;
 }
 
-async function reloadAndClose() {
-  if (currentTab) await browserAPI.tabs.reload(currentTab.id);
-  window.close();
-}
-
-function renderButtons() {
-  // --- per-site button ---
-  if (!isWeb) {
-    setBtn(siteBtn, "Unavailable", { disabled: true });
-  } else if (isImgur) {
-    stateEl.textContent = "Direct Imgur links are enabled.";
-    setBtn(siteBtn, "Always on", { disabled: true });
-  } else if (globalGranted) {
-    stateEl.textContent = "Active via all-sites access.";
-    setBtn(siteBtn, "On (all sites)", { disabled: true });
-  } else if (siteGranted) {
-    stateEl.textContent = "Enabled for Imgur content on this site.";
-    setBtn(siteBtn, "Stop on this website", { variant: "danger" });
-  } else {
-    stateEl.textContent = "Allow access to redirect embedded Imgur content.";
-    setBtn(siteBtn, `Unblock media on ${currentHost}`);
-  }
-
-  // --- all-sites button + its explainer ---
-  if (globalGranted) {
-    setBtn(allBtn, "Stop on all sites", { variant: "danger" });
-  } else {
-    setBtn(allBtn, "Allow on all sites", { variant: "alt" });
-  }
-  // Explainer before granting, status line once granted — always above the button.
-  allHint.textContent = globalGranted
-    ? "Imgur content is unblocked on all websites."
-    : "Enable embeds across all sites.";
+function statusLabel(text, style = "") {
+  $("#site-state").textContent = text;
+  $("#site-state").className = style;
 }
 
 async function refreshState() {
-  globalGranted = await browserAPI.permissions.contains(ALL_SITES);
-  if (currentOrigin) {
-    const all = await browserAPI.permissions.getAll();
-    siteGranted = (all.origins || []).includes(currentOrigin);
-  } else {
-    siteGranted = false;
+  if (siteAccess) {
+    globalGranted = await browserAPI.permissions.contains(allSites);
+    siteGranted = await browserAPI.permissions.contains(siteAccess);
   }
-  renderButtons();
+  const enabled = !siteAccess || siteGranted || globalGranted;
+  $("#images").classList.toggle("on", enabled);
+  $("#videos").classList.toggle("on", enabled && videoEnabled);
+  statusLabel(
+    !enabled
+      ? "Embeds off"
+      : !videoEnabled
+        ? "Images only"
+        : siteAccess
+          ? "Embeds on"
+          : "Direct links on",
+    enabled && videoEnabled ? "on" : "off",
+  );
+  if (enabled && !videoEnabled) hint("Video relay is turned off", true);
+  else hint(siteAccess ? "" : "Direct links work without extra permissions");
+  $("footer").hidden = !siteAccess;
+  siteButton.textContent = globalGranted
+    ? "Revoke all-sites access"
+    : siteGranted
+      ? "Revoke site access"
+      : "Allow on this site";
+  siteButton.classList.toggle("allow", !enabled);
+  allButton.hidden = globalGranted;
 }
 
-siteBtn.addEventListener("click", async () => {
-  if (!currentOrigin || globalGranted) return; // disabled states
-  if (siteGranted) {
-    // Soft revoke: drop the grant, refresh the button, keep the popup open.
-    await browserAPI.permissions.remove({ origins: [currentOrigin] });
-    log("revoked", currentOrigin);
+async function changeAccess(access, revoke) {
+  siteButton.disabled = allButton.disabled = true;
+  try {
+    const ok = revoke
+      ? await browserAPI.permissions.remove(access)
+      : await browserAPI.permissions.request(access);
+    if (!ok) return;
+    diagram.classList.add("animate");
     await refreshState();
-  } else {
-    // First await must be request() to stay inside the click gesture.
-    const ok = await browserAPI.permissions.request({
-      origins: [currentOrigin],
-    });
-    log("request", currentOrigin, "->", ok);
-    if (ok) await reloadAndClose();
-    else await refreshState();
+    if (!revoke) {
+      const animations = diagram.getAnimations({ subtree: true });
+      await Promise.all([
+        browserAPI.tabs.reload(tab.id),
+        Promise.allSettled(animations.map((a) => a.finished)),
+      ]);
+      window.close();
+    }
+  } catch (error) {
+    warn(error);
+    hint("Couldn’t update site access");
+  } finally {
+    siteButton.disabled = allButton.disabled = false;
   }
-});
+}
 
-allBtn.addEventListener("click", async () => {
-  if (globalGranted) {
-    await browserAPI.permissions.remove(ALL_SITES);
-    log("revoked *://*/*");
-    await refreshState();
-  } else {
-    const ok = await browserAPI.permissions.request(ALL_SITES);
-    log("request *://*/* ->", ok);
-    if (ok) await reloadAndClose();
-    else await refreshState();
-  }
-});
+siteButton.onclick = () =>
+  changeAccess(
+    globalGranted ? allSites : siteAccess,
+    globalGranted || siteGranted,
+  );
+allButton.onclick = () => changeAccess(allSites, false);
+$("#settings").onclick = () => browserAPI.runtime.openOptionsPage();
 
 async function init() {
-  renderStats(await getStats());
-
-  const tabs = await browserAPI.tabs.query({
-    active: true,
-    currentWindow: true,
-  });
-  currentTab = tabs[0] || null;
-
-  if (
-    currentTab &&
-    (await browserAPI.runtime.sendMessage({
-      type: "relay-used",
-      tabId: currentTab.id,
-    }))
-  ) {
-    const diagram = document.querySelector(".routes");
-    diagram.src = "routes.svg";
-    diagram.height = 124;
-    diagram.alt =
-      "Images via DuckDuckGo. Videos, posts and galleries via Cloudflare.";
-  }
-  const url = currentTab && currentTab.url ? new URL(currentTab.url) : null;
-  isWeb = !!url && /^https?:$/.test(url.protocol);
-  isImgur = isWeb && (IMGUR_RE.test(url.hostname) || url.origin === RELAY);
-  currentHost = isWeb ? url.hostname : "";
-  currentOrigin = isWeb && !isImgur ? `*://${url.hostname}/*` : null;
-
-  if (isWeb) {
-    hostEl.textContent = url.hostname;
-    hostEl.hidden = false;
+  const [tabs, stats, config] = await Promise.all([
+    browserAPI.tabs.query({ active: true, currentWindow: true }),
+    getStats(),
+    readRouting(),
+  ]);
+  renderStats(stats);
+  tab = tabs[0];
+  const url = tab?.url ? new URL(tab.url) : null;
+  if (!url || !["http:", "https:"].includes(url.protocol)) {
+    diagram.style.display = "none";
+    $("#system").hidden = false;
+    $("#site-host").textContent = "System browser page";
+    statusLabel("Unavailable");
+    hint("Open a regular website to manage Imgur embeds");
   } else {
-    hostEl.hidden = true;
-    stateEl.textContent = "Nothing to unblock here.";
+    diagram.style.display = "";
+    $("#system").hidden = true;
+    const direct =
+      /(^|\.)imgur\.com$/i.test(url.hostname) ||
+      url.origin === new URL(config.relayUrl).origin;
+    siteAccess = direct ? null : { origins: [`*://${url.hostname}/*`] };
+    videoEnabled = config.useRelay;
+    const host = $("#site-host");
+    host.classList.toggle("long", url.host.length > 32);
+    host.replaceChildren();
+    for (const part of url.host.split(/(?<=[.:])/)) {
+      host.append(part, document.createElement("wbr"));
+    }
+    $("#wall").style.display = direct ? "none" : "";
+    const kind = direct ? "Direct" : "Embedded";
+    $("#images text").textContent =
+      kind +
+      " images" +
+      (config.redirectTemplate === DEFAULT_REDIRECT_TEMPLATE
+        ? " (DuckDuckGo)"
+        : "");
+    $("#videos text").textContent =
+      kind + " videos" + (config.relayUrl === RELAY ? " (Cloudflare)" : "");
+    try {
+      await refreshState();
+    } catch (error) {
+      warn(error);
+      diagram.style.display = "none";
+      statusLabel("Unavailable");
+      hint("Couldn’t check site access");
+    }
   }
-
-  await refreshState();
+  $("main").hidden = false;
 }
-
 init();

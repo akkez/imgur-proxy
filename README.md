@@ -4,109 +4,36 @@
 
 # Imgur Proxy
 
-Unblocks Imgur videos, photos and galleries. Privacy-focused, with minimal
-permissions.
+View Imgur images, videos and galleries in regions where Imgur is blocked.
+
+- [Add to Firefox](https://addons.mozilla.org/firefox/addon/imgur-proxy/)
+- [Add to Chrome](https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga)
 
 ![Embedded Imgur images on Cats blog](docs/images/02-embeds.png)
 
 ![Imgur search results for cats](docs/images/03-search.png)
 
-- Videos, photos, posts, galleries, feeds, tags, profiles and search load
-  through DuckDuckGo and Cloudflare.
-- When Imgur serves the regional block on a page, the extension replaces it
-  with its own viewer.
-- On other websites, embedded Imgur content is unblocked per site, or on all
-  sites, from the toolbar popup.
-- Only `imgur.com` access is requested by default; other sites are opt-in.
-- Advanced settings let you change the relay URL (both browsers) and the image
-  URL template (Firefox only).
+- Proxies images through DuckDuckGo.
+- Proxies videos and Imgur’s social features (galleries, posts and search) through a [Cloudflare Worker](worker/README.md).
+- Only requests access to `imgur.com` by default.
+- Unblocks Imgur embeds on other websites.
+  - Choose **Unblock media** in the toolbar popup to allow just the current site.
+  - Choose **Allow on all sites** to skip granting access site by site.
+- Configurable Cloudflare relay URL and Imgur image redirect template (Firefox only).
 
-## Install
-
-- **Firefox:** [Add to Firefox](https://addons.mozilla.org/firefox/addon/imgur-proxy/)
-  or load `dist/firefox/manifest.json` from
-  `about:debugging#/runtime/this-firefox`.
-- **Chrome:** [Add to Chrome](https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga)
-  or load `dist/chrome` unpacked from `chrome://extensions` (enable Developer
-  mode first).
-
-`node build.mjs --zip` writes the store archives to `dist/`:
-`imgur-proxy-firefox.xpi`, `imgur-proxy-firefox.zip` and
-`imgur-proxy-chrome.zip`.
+[Privacy policy](PRIVACY.md)
 
 ## Build
 
-Node.js 22+ is needed. Building and testing the extension have no npm
-dependencies, so `npm install` is not required for these:
+Node.js 22+. No `npm install` needed.
 
 ```sh
-npm test             # unit tests from tests/unit
-npm run build        # dist/firefox + dist/chrome
-npm run zip          # both store archives + dist/SHA256SUMS.txt
-npm run zip:firefox
-npm run zip:chrome
+npm test
+npm run zip
 ```
 
-The build uses `https://api.imgur-relay.workers.dev` by default. For another
-relay:
-
-```sh
-RELAY_URL=https://relay.example node build.mjs --zip
-```
-
-Only an HTTPS origin is accepted (`http://127.0.0.1:8787` is allowed for local
-development).
-
-### Tests
-
-Unit tests live in `tests/unit` and run with `npm test`. They do not need a
-browser or network access.
-
-The Chrome smoke test lives in `tests/smoke`. It loads the built extension into
-Chromium and checks the real popup, options, image redirect and video relay:
-
-```sh
-npm install
-npx playwright install chromium
-npm run build:chrome
-npm run test:smoke:chrome
-```
-
-Set `CHROME=/path/to/chrome` to use an installed Chrome instead.
-
-### Relay Worker
-
-`worker/` is the Cloudflare Worker behind `https://api.imgur-relay.workers.dev`.
-It serves page data under `/v1/...` and videos at `/<id>.mp4`, `/<id>.webm`
-and `/<id>.gifv`. The Worker root returns the placeholder page
-`worker/public/index.html`; its image lives next to it in `worker/public/`.
-
-```sh
-npm install
-npx wrangler login
-npm run dev          # local relay on http://127.0.0.1:8787
-npm run deploy       # deploy worker/wrangler.toml
-```
-
-The default Imgur client ID is in `worker/config.js`. Set `IMGUR_CLIENT_ID` in
-the Worker environment to override it.
-
-### Releases
-
-`.github/workflows/build.yml` runs the unit tests and builds the packages.
-Pushing a `v*` tag creates a GitHub Release with
-`imgur-proxy-firefox.xpi`, `imgur-proxy-firefox.zip`,
-`imgur-proxy-chrome.zip` and `SHA256SUMS.txt`. The Chrome package is the zip
-the Chrome Web Store expects; no `.crx` is built.
-
-## Privacy
-
-[Imgur Proxy Privacy Policy](PRIVACY.md)
-
-## Store copy
-
-The manifest description and the store listing text live in
-`store-listing.json`.
+- Firefox — load `dist/firefox/manifest.json` from `about:debugging#/runtime/this-firefox`.
+- Chrome — enable Developer mode at `chrome://extensions` and load `dist/chrome` unpacked.
 
 ## Loicense
 

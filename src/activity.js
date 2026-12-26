@@ -1,4 +1,15 @@
 const action = browserAPI.action || browserAPI.browserAction;
+action.setBadgeBackgroundColor({ color: "#666666" });
+
+function updateBadge(tabId, count) {
+  const text = count ? String(count) : "";
+  const title = count
+    ? `Imgur Proxy (${count} ${count === 1 ? "request" : "requests"} proxied)`
+    : "Imgur Proxy";
+  action.setBadgeText({ tabId, text }).catch(() => {});
+  action.setTitle({ tabId, title }).catch(() => {});
+}
+
 const totals = new Map();
 const relayed = new Set();
 const feedKey = (id) => "feed:" + id;
@@ -52,7 +63,7 @@ function recordRoute(tabId) {
   if (tabId < 0) return;
   const count = (totals.get(tabId) || 0) + 1;
   totals.set(tabId, count);
-  action.setBadgeText({ tabId, text: String(count) }).catch(() => {});
+  updateBadge(tabId, count);
   if (!pending++)
     setTimeout(() => {
       const n = pending;
@@ -65,7 +76,7 @@ browserAPI.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "loading") {
     if (!navigating.delete(id)) forgetRelay(id);
     totals.delete(id);
-    action.setBadgeText({ tabId: id, text: "" }).catch(() => {});
+    updateBadge(id, 0);
   }
 });
 browserAPI.tabs.onRemoved.addListener((id) => {

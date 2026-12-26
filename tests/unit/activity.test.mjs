@@ -6,10 +6,45 @@ const activity = fs.readFileSync(
   new URL("../../src/activity.js", import.meta.url),
   "utf8"
 );
+const action = {
+  async setBadgeBackgroundColor() {},
+  async setBadgeText() {},
+  async setTitle() {},
+};
+
+test("badge and tooltip track requests per tab and reset on navigation", () => {
+  let update, color;
+  const badges = new Map(), titles = new Map();
+  const event = { addListener() {} };
+  const record = vm.runInNewContext(activity + ";recordRoute", {
+    setTimeout() {},
+    browserAPI: {
+      browserAction: {
+        setBadgeBackgroundColor(options) { color = options.color; },
+        async setBadgeText({ tabId, text }) { badges.set(tabId, text); },
+        async setTitle({ tabId, title }) { titles.set(tabId, title); },
+      },
+      storage: {},
+      tabs: { onUpdated: { addListener: (f) => (update = f) }, onRemoved: event },
+      runtime: { onMessage: event, onInstalled: event },
+    },
+  });
+  assert.equal(color, "#666666");
+  record(1);
+  record(2);
+  record(1);
+  assert.equal(badges.get(1), "2");
+  assert.equal(titles.get(1), "Imgur Proxy (2 requests proxied)");
+  update(1, { status: "loading" });
+  assert.equal(badges.get(1), "");
+  assert.equal(titles.get(1), "Imgur Proxy");
+  assert.equal(titles.get(2), "Imgur Proxy (1 request proxied)");
+});
+
 test("relay activity is scoped to a tab and its current navigation", () => {
   let update, remove, message;
   const browserAPI = {
-    action: { setBadgeText: async () => {} },
+    action,
     storage: {},
     tabs: {
       onUpdated: { addListener: (f) => (update = f) },
@@ -50,6 +85,7 @@ test("relay activity is scoped to a tab and its current navigation", () => {
 test("next post follows the feed within its own tab only", async () => {
   const event = { addListener() {} };
   const browserAPI = {
+    action,
     storage: {},
     tabs: { onUpdated: event, onRemoved: event },
     runtime: { onInstalled: event, onMessage: event },
@@ -81,7 +117,7 @@ test("open-options message opens the extension settings", () => {
   const listeners = [];
   let opened = 0;
   const browserAPI = {
-    action: {},
+    action,
     storage: {},
     tabs: { onUpdated: event, onRemoved: event },
     runtime: {
@@ -101,7 +137,7 @@ test("loadPage returns a placeholder without fetching when the relay is off", as
   const event = { addListener() {} };
   let fetched = 0;
   const browserAPI = {
-    action: {},
+    action,
     storage: {},
     tabs: { onUpdated: event, onRemoved: event },
     runtime: { onMessage: event, onInstalled: event },

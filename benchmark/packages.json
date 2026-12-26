@@ -1,0 +1,170 @@
+{
+  "c1": {
+    "name": "Imgur Unblocker",
+    "version": "2.0.2",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dgnfldmcodokkpcejgdlffnjakifemick%26uc",
+    "sha256": "c8f67ed709e85ac0b18ee6f0dc31d7826aeb6bbe8b8b41c35ddcb330f816b100"
+  },
+  "c2": {
+    "name": "FatCatTuxedo's Imgur Proxy",
+    "version": "1",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dfnkhjpoobklnfpppblkjkdneffldndoo%26uc",
+    "sha256": "abd582322d6af8672d724a4cb130d8904749375abe2061250659485afbb8c98a"
+  },
+  "c25": {
+    "name": "Imgur Proxy · akkez",
+    "version": "1.4",
+    "url": "https://github.com/akkez/imgur-proxy/releases/download/v1.4/imgur-proxy-chrome.zip",
+    "sha256": "eb9448eb141d8d977fc92926a9604a851a73b4eab211038d10ef807b44626806"
+  },
+  "c26": {
+    "name": "ImgurPass",
+    "version": "0.2.0",
+    "url": "https://github.com/kemuriXD/ImgurPass/releases/download/v0.2.0/imgurpass-0.2.0-chrome.zip",
+    "sha256": "a6cf12e4f608d42063a6a87da371d6d4f587e9ef50d8dd62d079a20d364cdc0b"
+  },
+  "c3": {
+    "name": "Rimgo Imgur Proxy",
+    "version": "1.6.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dbjofjgmleldgbcocnpejlgiklelnohnb%26uc",
+    "sha256": "cab57b43d423419c3e2f02657e286f8fe9eb18513649e79e1cd0dd3d63efc565"
+  },
+  "c4": {
+    "name": "MirrorImage",
+    "version": "1.0.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dmglldpkkhhemgijhilaekgbojkpkcopk%26uc",
+    "sha256": "b27f69ca074d429421f312a169b58aaa8559aaf068401f712145dab51bc69af8"
+  },
+  "c5": {
+    "name": "Proxi",
+    "version": "1.2",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dokkjljjnigjkggjgfiablgedankehfhk%26uc",
+    "sha256": "767e60470ac6e96b47afbb5e8d99e5a5865e29d11f440ccc6e325ce5b07d5555"
+  },
+  "c6": {
+    "name": "PrivacyRedirect+",
+    "version": "1.4.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dhgddaoemcmlgbhjcnolmdnhfmmpblihf%26uc",
+    "sha256": "087beaf4022c28eaafe55fba32a86155d54adea6faffd7ca66617a71b5e32fb7"
+  },
+  "c7": {
+    "name": "Talisman",
+    "version": "1.0.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dncniflchddciaogknfheafdmflejnkfj%26uc",
+    "sha256": "ab72f90137433ef9a307d9093ac388515c4c441a81631c70050b6c5da4d8b6f8"
+  },
+  "c8": {
+    "name": "Goomgur",
+    "version": "1.6",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Dljpginhjcmlcnjbbmdebjjhjipahpbki%26uc",
+    "sha256": "1e4bdbf10f9e27fe06bf3c959e5673d5a6a284f69a2808584596afadb42be6fa"
+  },
+  "c9": {
+    "name": "Degallerify",
+    "version": "3.1.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=156.0.8078.4&acceptformat=crx2,crx3&x=id%3Djbloaejhknfcbegnkppflnkoechohdki%26uc",
+    "sha256": "420778a3d1590766b4a250353c1b3c1f3b6e12a01f80a872e0560d833b1ddca1"
+  },
+  "f10": {
+    "name": "Imgur Unblock (via imgup.uk)",
+    "version": "1.0.3",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4747643/imgur_unblock_via_imgup_uk-1.0.3.xpi",
+    "sha256": "3cdcc0bbe4fe6eabc838d6ca6878dbf7f99fea150766dfaa9eaf11a75b08ff01"
+  },
+  "f11": {
+    "name": "noimgur",
+    "version": "1.6.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5294985/noimgur-1.6.0.xpi",
+    "sha256": "65f053aba98dfe4f1f355fffebad8a246ccf9c4b132c46c4bb06f0e496b09e7f"
+  },
+  "f12": {
+    "name": "Imgur Proxy",
+    "version": "1.4",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5473694/imgur_proxy-1.4.xpi",
+    "sha256": "a6491320a2f5b928be10abd428a2c950548a1adea8ba474c6dc426a14b2cfae3"
+  },
+  "f13": {
+    "name": "Imgur Unblocker",
+    "version": "1.1.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4761972/imgur_unblocker-1.1.0.xpi",
+    "sha256": "26f6e7c5f2a8db312d14a22081cc8f95414c03485cbbf244c3179c9ae2f7d52f"
+  },
+  "f14": {
+    "name": "Imgur → DuckDuckGo Proxy (листинг: Fix IMGUR embeds in UK)",
+    "version": "1.0.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4912728/fix_imgur_embeds_in_uk-1.0.0.xpi",
+    "sha256": "47e34364fb4fd4d0675026aa098779f53673ed4d6178926e918e98e38b6c140a"
+  },
+  "f15": {
+    "name": "Imgur via DuckDuckGo Proxy",
+    "version": "1.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4987126/imgur_via_duckduckgo_proxy-1.0.xpi",
+    "sha256": "56d698a19f58545cef84891bab5b6ca4f40413c816257aff585a15cfddeb9a01"
+  },
+  "f16": {
+    "name": "SrcRplc - Unblock Imgur Images",
+    "version": "1.1.2",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4727848/srcrplc_unblock_censored_image-1.1.2.xpi",
+    "sha256": "3e3f6ae4c63f7b62b790f79b9712f06a48639b71e0aaf5ded772fe196a3b7117"
+  },
+  "f17": {
+    "name": "FatCatTuxedo's Imgur Proxy",
+    "version": "1",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4721517/fatcattuxedos_imgur_proxy-1.xpi",
+    "sha256": "933ca612602766ed9a38b4dc98a2797ac7f6a33668be0a87f077a4a570020599"
+  },
+  "f18": {
+    "name": "rimgo",
+    "version": "1.6",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4989829/rimgo-1.6.xpi",
+    "sha256": "e3b8ee8aa32e54133e140ffa32db01bc1c30e52eda67e8a8673d623d4f6914ce"
+  },
+  "f19": {
+    "name": "imgurredirect",
+    "version": "1.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/3404832/imgurredirect-1.0.xpi",
+    "sha256": "157b27f4e63a1533a8fb621ad7fad5bab49fcfc940d82cb37100cbb20defc71f"
+  },
+  "f20": {
+    "name": "LibRedirect",
+    "version": "3.5.1",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5207393/libredirect-3.5.1.xpi",
+    "sha256": "cd0796cbcaf9f7eb2643e9b937dc735526605e6eae925eda2a28b2e703bff234"
+  },
+  "f21": {
+    "name": "Privacy Please (manifest: Privacy Redirect)",
+    "version": "1.0.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4455017/privacy_redirecter-1.0.0.xpi",
+    "sha256": "ea7b2630698dbd03cbb550a0cbf5aa5691596afe4647727eed4b59f721a42048"
+  },
+  "f22": {
+    "name": "Predirect",
+    "version": "1.2",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4224747/predirector-1.2.xpi",
+    "sha256": "8ac5bdc9a2dc3545bc63343217f35b3fcab75f2c27535d8aaaeffb94a53af533"
+  },
+  "f23": {
+    "name": "Open-Source Alternative Redirector",
+    "version": "9.0.0",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/3944950/open_alternative_redirector-9.0.0.xpi",
+    "sha256": "dd041fa0004bf3fa3fbfe0ecf0f7c859eefb320471e93a9608c76d1452c72836"
+  },
+  "f24": {
+    "name": "DuckDuckGoify",
+    "version": "1.3resigned1",
+    "url": "https://addons.mozilla.org/firefox/downloads/file/4275945/duckduckgoify-1.3resigned1.xpi",
+    "sha256": "ea00e17a5f251630eeb44efe968a57c72acbc2b5b0686e39824f14023302ab2d"
+  },
+  "f25": {
+    "name": "Imgur Proxy · akkez",
+    "version": "1.4",
+    "url": "https://github.com/akkez/imgur-proxy/releases/download/v1.4/imgur-proxy-firefox.xpi",
+    "sha256": "a875895c3e842f798f6c722edba6cf8e8b5e6bd6e6f335fd09fdaa67a7dd8e4b"
+  },
+  "f26": {
+    "name": "ImgurPass",
+    "version": "0.2.0",
+    "url": "https://github.com/kemuriXD/ImgurPass/releases/download/v0.2.0/imgurpass-0.2.0-firefox.zip",
+    "sha256": "c79d139ee26899011a71bbad3975d2600d172dc8206afa58f5fd53122851a82d"
+  }
+}

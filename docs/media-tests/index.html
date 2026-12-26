@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>imgur links</title>
+<title>imgur media tests</title>
 <style>
 *{box-sizing:border-box}
 body{max-width:1180px;margin:auto;padding:28px 4% 70px;color:#202327;font:14px/1.5 system-ui}
@@ -26,38 +26,54 @@ img,video,picture{display:block;width:100%;height:100%;object-fit:contain}
 .alpha{background:repeating-conic-gradient(#eee 0 25%,white 0 50%) 0/18px 18px}
 a{display:block;color:#2657a1;text-decoration:none;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;margin-top:6px}
 a:hover{text-decoration:underline}
-#pages{display:grid;grid-template-columns:auto 1fr;gap:9px 20px}
-#pages a{margin:0}
+footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px;color:#60666d}
+footer a{display:inline;font:inherit;white-space:nowrap}
+header+p{margin:12px 0 16px;color:#515965}
+.matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 20px}
+.matrix a{min-height:0}
+.links{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 20px}
+.links a{margin:0}
+.matrix h3{grid-column:1/-1;font-size:14px;margin:0;padding-top:8px}
+.matrix figcaption{height:auto;min-height:22px}
+.matrix .frame{height:clamp(110px,23vw,240px)}
+@media(max-width:800px){.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .matrix{gap:10px 6px}
+ .matrix a,.matrix small{font-size:11px}
+ .links{grid-template-columns:1fr;gap:2px}
+ .links a{margin-bottom:10px}
+ .matrix figcaption{min-height:34px;align-content:start}
+}
 </style>
-<header><h1>imgur links</h1><output></output></header>
+<header><h1>imgur media tests</h1><output></output></header>
+<p>Allow Imgur Proxy on this site to test embedded media. Open any URL in a new tab to compare direct links.</p>
 <main></main>
+<footer>
+ made by <a href="https://github.com/akkez/imgur-proxy">Imgur Proxy</a> /
+ <a href="https://addons.mozilla.org/firefox/addon/imgur-proxy/">Add to Firefox</a> /
+ <a href="https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga">Add to Chrome</a>
+</footer>
 <script>
 const cdn='https://i.imgur.com/', site='https://imgur.com/'
 const png=cdn+'K0qfrNT.png',jpg=cdn+'z4d4kWk.jpg',base=cdn+'CzXTtJV',photo=base+'.jpg',old='https://p.imgur.com/CzXTtJV.jpg'
 const groups=[
  ['Images',[
-  [png,'PNG'],[jpg,'JPG'],[base+'.jpeg','JPEG'],[cdn+'GlHuw.gif','GIF'],
-  [base+'.webp','WebP'],[base,'No extension'],
-  [photo+'?w=300&h=225','Query parameters'],[cdn+'thisIDdoesNotExist99.jpg','Missing image']]],
- ['Videos',['VgB8Q16','1VkpwcL'].flatMap(id=>[
-  [cdn+id+'h.jpg','JPEG thumbnail'],
-  [cdn+id+'.gif','GIF URL in <img>'],
-  [cdn+id+'.gif','GIF URL in <video>','video'],
-  [cdn+id+'.mp4','MP4 in <video>','video']
- ])],
+  [png,'PNG'],[jpg,'JPG'],[base+'.jpeg','JPEG'],
+  [base+'.webp','WebP'],[base,'No file extension'],
+  [photo+'?w=300&h=225','Query parameters']]],
  ['Different hosts',[
   ['https://i.stack.imgur.com/KnO3v.jpg?s=64&g=1','Avatar'],[old,'p.imgur.com'],
   ['https://img.imgur.com/CzXTtJV.jpg','img.imgur.com'],[site+'CzXTtJV.jpg','imgur.com']]],
  ['Rendering',[
   [png,'PNG transparency','alpha'],[photo,'WebP with JPEG fallback','picture'],
   [cdn+'J5LVHEL.jpg','CSS background','css'],
+  [cdn+'GlHuw.webm','WebM in <video>','video'],
   [photo,'Image selection by pixel density','density']]],
  ['Lazy loading and dynamic images',[
   [photo,'Native lazy loading','lazy'],[old,'Set image URL after 1.2 s','late'],
   [cdn+'aEFogmG.jpg','Insert image after 1.2 s','delay'],
   [cdn+'CzXTtJV.png','Replace image after 1.2 s','swap']]]
 ]
-const pages=[['Post with slug','relaxing-music-cats-VgB8Q16'],['Post','CzXTtJV'],['Album','a/0gqRnTf'],['Gallery','gallery/1LklDUr'],['Search','search?q=cat'],['Home',''],['Tag','t/aww'],['Subreddit','r/aww'],['Profile','user/imgur'],['Upload','upload'],['Mobile album','https://m.imgur.com/a/0gqRnTf'],['GIFV',cdn+'1VkpwcL.gifv'],['Embed','a/0gqRnTf/embed?pub=true'],['HTTP post','http://imgur.com/CzXTtJV']]
 const main=document.querySelector('main'),counter=document.querySelector('output'),tests=[]
 function add(parent,tag,text=''){
  const node=document.createElement(tag)
@@ -74,20 +90,27 @@ function link(parent,url){
 function count(){
  const n={loaded:0,error:0,pending:0}
  for(const label of tests)n[label.dataset.state]++
- counter.textContent=n.loaded+' / '+tests.length+' loaded / '+n.error+' failed / '+n.pending+' pending'
+ counter.textContent=n.loaded+' of '+tests.length+' loaded / '+n.error+' failed / '+n.pending+' pending'
 }
-function render(card,url,title,kind){
+function render(card,url,title,kind,sample){
  const figure=add(card,'figure')
  const caption=add(figure,'figcaption',title)
  const label=add(caption,'small')
+ const weight=sample?formatSize(sample.bytes)+(sample.jpeg?' JPEG':''):''
+ const details=sample?' · '+sample.bytes.toLocaleString('en-US')+' bytes ('+(sample.source||'DuckDuckGo')+')':''
+ label.title=url+details
  tests.push(label)
- function status(state,text){label.dataset.state=state;label.textContent=text;count()}
+ let timer
+ function status(state,text){
+  if(state!=='pending')clearTimeout(timer)
+  label.dataset.state=state;label.textContent=weight?text+' ('+weight+')':text;count()
+ }
  status('pending','Pending')
  const box=add(figure,'div')
  box.className=kind==='alpha'?'frame alpha':'frame'
  const video=kind==='video'
  const media=document.createElement(video?'video':'img')
- if(video){media.controls=true;media.playsInline=true;media.preload='metadata'}
+ if(video){media.controls=true;media.playsInline=true;media.preload='auto';media.muted=true}
  else media.alt=''
  if(kind==='lazy')media.loading='lazy'
  let parent=box
@@ -102,12 +125,17 @@ function render(card,url,title,kind){
  if(kind==='swap')media.src=jpg
  function start(){
   if(kind==='delay')parent.append(media)
-  media.onerror=()=>status('error','Failed')
-  media[video?'onloadedmetadata':'onload']=()=>{
-   label.title=media.currentSrc
+  if(kind!=='lazy')timer=setTimeout(()=>status('error','Timed out'),25000)
+  media.onerror=()=>status('error',video?['Failed','Aborted','Network error','Decode error','Unavailable'][media.error?.code]||'Failed':'Failed')
+  if(video){
+   media.onloadedmetadata=()=>status('pending','Metadata')
+   media.onloadeddata=()=>status('loaded','Decoded · '+media.videoWidth+' × '+media.videoHeight)
+   media.onplaying=()=>status('loaded','Playing')
+   media.onpause=()=>{if(!media.error&&media.readyState>=2)status('loaded',media.ended?'Played':'Paused')}
+  }else media.onload=()=>{
+   label.title=media.currentSrc+details
    if(kind==='picture'||kind==='density'){const a=card.querySelector('a');a.href=a.textContent=media.currentSrc}
-   const size=video?[media.videoWidth,media.videoHeight]:[media.naturalWidth,media.naturalHeight]
-   status('loaded',(kind==='css'?'Probe ':video?'Metadata ':'')+size.join(' × '))
+   status('loaded',(kind==='css'?'Probe ':'')+media.naturalWidth+' × '+media.naturalHeight)
   }
   if(kind==='density')media.srcset=base+'m.jpg 1x, '+url+' 2x'
   media.src=url
@@ -115,7 +143,35 @@ function render(card,url,title,kind){
  if(['late','delay','swap'].includes(kind))setTimeout(start,1200)
  else start()
 }
+function formatSize(bytes){
+ return bytes<1000000?(bytes/1000).toFixed(2)+' kB':(bytes/1000000).toFixed(2)+' MB'
+}
+const samples=[
+ {id:'aKM2cc1',bytes:13611,jpeg:true},
+ {id:'GlHuw',bytes:48538},
+ {id:'83VTGG5',bytes:4999402},
+ {id:'VgB8Q16',bytes:18142619,source:'Original GIF'}
+].sort((a,b)=>a.bytes-b.bytes)
+function matrix(){
+ add(main,'h2','Animated media')
+ const grid=add(main,'div')
+ grid.className='matrix'
+ for(const [title,suffix,kind] of [
+  ['GIF in <img>','.gif'],['GIF in <video>','.gif','video'],
+  ['GIFV in <video>','.gifv','video'],['MP4 in <video>','.mp4','video'],
+  ['JPEG thumbnail','h.jpg']
+ ]){
+  add(grid,'h3',title)
+  for(const sample of samples){
+   const url=cdn+sample.id+suffix
+   const card=add(grid,'article')
+   render(card,url,'',kind,suffix==='.gif'&&!kind?sample:null)
+   link(card,url)
+  }
+ }
+}
 for(const [heading,items] of groups){
+ if(heading==='Different hosts')matrix()
  add(main,'h2',heading)
  const grid=add(main,'div')
  grid.className='grid'
@@ -125,12 +181,31 @@ for(const [heading,items] of groups){
   link(card,url)
  }
 }
-add(main,'h2','Page links')
-const list=add(main,'div')
-list.id='pages'
-for(const [name,path] of pages){
- add(list,'span',name)
- link(list,path.startsWith('http')?path:site+path)
+function links(heading,items){
+ add(main,'h2',heading)
+ const list=add(main,'div')
+ list.className='links'
+ for(const [label,url] of items){
+  add(list,'span',label)
+  link(list,url)
+ }
 }
+links('Imgur pages',[
+ ['GIF post',site+'GlHuw'],
+ ['Pigeon post',site+'83VTGG5'],
+ ['Post with slug',site+'relaxing-music-cats-VgB8Q16'],
+ ['Video post',site+'aKM2cc1'],
+ ['Image post',site+'CzXTtJV'],
+ ['Album',site+'a/0gqRnTf'],
+ ['Mobile album','https://m.imgur.com/a/0gqRnTf'],
+ ['Album embed',site+'a/0gqRnTf/embed?pub=true'],
+ ['Gallery',site+'gallery/1LklDUr'],
+ ['Search',site+'search?q=cat'],
+ ['Home',site],
+ ['Tag',site+'t/aww'],
+ ['Subreddit',site+'r/aww'],
+ ['Profile',site+'user/imgur'],
+ ['HTTP post','http://imgur.com/CzXTtJV']
+])
 </script>
 </html>

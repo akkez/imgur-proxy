@@ -11,7 +11,7 @@ const siteBtn = document.getElementById("toggle-site");
 const allBtn = document.getElementById("toggle-all");
 const allHint = document.getElementById("all-hint");
 
-const ALL_SITES = { origins: ["<all_urls>"] };
+const ALL_SITES = { origins: ["*://*/*"] };
 const IMGUR_RE = /(^|\.)imgur\.com$/i;
 
 let currentTab = null;
@@ -20,7 +20,7 @@ let currentHost = "";
 let isWeb = false;
 let isImgur = false;
 let globalGranted = false;
-let siteGranted = false; // specifically granted for this origin (not via <all_urls>)
+let siteGranted = false; // specifically granted for this origin (not via *://*/*)
 
 function renderStats(stats) {
   if (isFirstDay(stats)) {
@@ -109,11 +109,11 @@ siteBtn.addEventListener("click", async () => {
 allBtn.addEventListener("click", async () => {
   if (globalGranted) {
     await browserAPI.permissions.remove(ALL_SITES);
-    log("revoked <all_urls>");
+    log("revoked *://*/*");
     await refreshState();
   } else {
     const ok = await browserAPI.permissions.request(ALL_SITES);
-    log("request <all_urls> ->", ok);
+    log("request *://*/* ->", ok);
     if (ok) await reloadAndClose();
     else await refreshState();
   }

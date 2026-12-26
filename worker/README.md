@@ -2,8 +2,22 @@
 
 This Cloudflare Worker handles videos, posts, galleries and search.
 
-From the repository root, run `npm ci`, then `npx wrangler login`.
-Choose a Worker name in `worker/wrangler.toml` and run `npm run deploy`.
+Choose a name in [wrangler.toml](wrangler.toml). From the repository root, run
+
+```sh
+npm ci
+npx wrangler login
+npm run deploy
+```
+
+In advanced settings, paste the deployed HTTPS URL into **Cloudflare Worker URL** and click **Save**.
+
 To use your own Imgur client ID, set the Worker variable `IMGUR_CLIENT_ID`.
 
-In the extension’s advanced settings, enable the relay, paste the deployed HTTPS URL into **Cloudflare Worker URL** and click **Save**.
+## Local testing
+
+Run `npm run dev`, then build the extension in another terminal.
+
+```sh
+RELAY_URL=http://127.0.0.1:8787 npm run build
+```

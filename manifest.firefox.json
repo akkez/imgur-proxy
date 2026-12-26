@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Imgur Proxy",
-  "version": "1.2",
-  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo and Cloudflare. Privacy-focused, minimal permissions.",
+  "version": "1.3",
+  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo or Cloudflare. Privacy-focused, minimal permissions",
   "homepage_url": "https://github.com/akkez/imgur-proxy",
   "browser_specific_settings": {
     "gecko": {
@@ -21,11 +21,10 @@
     "activeTab",
     "webRequest",
     "webRequestBlocking",
-    "*://imgur.com/*",
     "*://*.imgur.com/*"
   ],
   "optional_permissions": [
-    "<all_urls>"
+    "*://*/*"
   ],
   "icons": {
     "16": "icon/icon-16.png",
@@ -49,10 +48,14 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "*://imgur.com/*",
-        "*://m.imgur.com/*",
-        "*://www.imgur.com/*"
+      "matches": ["*://*.imgur.com/*"],
+      "include_globs": [
+        "http://imgur.com/*",
+        "https://imgur.com/*",
+        "http://m.imgur.com/*",
+        "https://m.imgur.com/*",
+        "http://www.imgur.com/*",
+        "https://www.imgur.com/*"
       ],
       "js": [
         "common.js",

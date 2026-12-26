@@ -1,4 +1,4 @@
-const ALL_SITES = { origins: ["<all_urls>"] };
+const ALL_SITES = { origins: ["*://*/*"] };
 
 // --- all-sites permission toggle -------------------------------------------
 const allowBtn = document.getElementById("allow-all");
@@ -28,10 +28,10 @@ async function refreshPerm() {
 allowBtn.addEventListener("click", async () => {
   if (globalGranted) {
     await browserAPI.permissions.remove(ALL_SITES);
-    log("onboarding: revoked <all_urls>");
+    log("onboarding: revoked *://*/*");
   } else {
     const ok = await browserAPI.permissions.request(ALL_SITES);
-    log("onboarding: request <all_urls> ->", ok);
+    log("onboarding: request *://*/* ->", ok);
   }
   await refreshPerm();
 });

@@ -51,7 +51,7 @@ const groups=[
  ['Rendering',[
   [png,'PNG transparency','alpha'],[photo,'WebP with JPEG fallback','picture'],
   [cdn+'J5LVHEL.jpg','CSS background','css'],
-  [cdn+'VgB8Q16.jpg','Image selection by pixel density','density']]],
+  [photo,'Image selection by pixel density','density']]],
  ['Lazy loading and dynamic images',[
   [photo,'Native lazy loading','lazy'],[old,'Set image URL after 1.2 s','late'],
   [cdn+'aEFogmG.jpg','Insert image after 1.2 s','delay'],
@@ -109,7 +109,7 @@ function render(card,url,title,kind){
    const size=video?[media.videoWidth,media.videoHeight]:[media.naturalWidth,media.naturalHeight]
    status('loaded',(kind==='css'?'Probe ':video?'Metadata ':'')+size.join(' × '))
   }
-  if(kind==='density')media.srcset=cdn+'VgB8Q16h.jpg 1x, '+url+' 2x'
+  if(kind==='density')media.srcset=base+'m.jpg 1x, '+url+' 2x'
   media.src=url
  }
  if(['late','delay','swap'].includes(kind))setTimeout(start,1200)

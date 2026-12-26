@@ -12,7 +12,7 @@ h1,h2,figure{margin:0}
 h1{font-size:22px;letter-spacing:-.6px}
 h2{font-size:17px;margin:32px 0 14px}
 output,small{font-variant-numeric:tabular-nums;color:#60666d}
-[data-state=error]{color:#af3727}
+[data-state=error],[data-state=geoblocked]{color:#af3727}
 [data-state=loaded]{color:#18724d}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
 article{min-width:0}
@@ -88,9 +88,9 @@ function link(parent,url){
  a.rel='noopener'
 }
 function count(){
- const n={loaded:0,error:0,pending:0}
+ const n={loaded:0,error:0,pending:0,geoblocked:0}
  for(const label of tests)n[label.dataset.state]++
- counter.textContent=n.loaded+' of '+tests.length+' loaded / '+n.error+' failed / '+n.pending+' pending'
+ counter.textContent=n.loaded+' of '+tests.length+' success / '+n.error+' failed / '+n.pending+' pending / '+n.geoblocked+' geoblocked'
 }
 function render(card,url,title,kind,sample){
  const figure=add(card,'figure')
@@ -135,7 +135,10 @@ function render(card,url,title,kind,sample){
   }else media.onload=()=>{
    label.title=media.currentSrc+details
    if(kind==='picture'||kind==='density'){const a=card.querySelector('a');a.href=a.textContent=media.currentSrc}
-   status('loaded',(kind==='css'?'Probe ':'')+media.naturalWidth+' × '+media.naturalHeight)
+   const scale=kind==='density'&&media.currentSrc===url?2:1
+   const width=media.naturalWidth*scale,height=media.naturalHeight*scale
+   if(width===336&&height===478)return status('geoblocked','336 × 478 (geoblocked)')
+   status('loaded',(kind==='css'?'Probe ':'')+width+' × '+height)
   }
   if(kind==='density')media.srcset=base+'m.jpg 1x, '+url+' 2x'
   media.src=url

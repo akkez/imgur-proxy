@@ -1,6 +1,6 @@
 # imgur benchmark
 
-Run from this folder with Python 3.11+ and Firefox installed. The sample uses Chrome for Testing and Firefox. Selenium Manager can fetch Chrome for Testing and matching drivers on first use. The reference run used Python 3.13, Chrome for Testing 156.0.8078.4 and Firefox 162.0.1 on macOS arm64.
+Run from this folder with Python (`mise install` in this folder) and Firefox installed. The sample uses Chrome for Testing and Firefox. Selenium Manager can fetch Chrome for Testing and matching drivers on first use. The reference run used Python 3.13, Chrome for Testing 156.0.8078.4 and Firefox 162.0.1 on macOS arm64.
 
 ## Quick start
 

@@ -303,6 +303,9 @@
     main.append(footer());
     if (data.single && list.childElementCount > 1) {
       galleryNav(list, thumbnail);
+      if (window !== window.top) return;
+      const gallery = archiveGallery(galleryPath(location.pathname), data);
+      if (!gallery || gallery.items.length !== list.childElementCount) return;
       const bar = el("div", null, { className: "gallery-heading" });
       const download = el("button", "↓ Download all (ZIP)");
       download.addEventListener("click", () => {
@@ -310,10 +313,16 @@
       });
       heading.before(bar);
       bar.append(heading, download);
+      return gallery.items.length;
     }
   }
-  show().catch((error) => {
+  const ready = show().catch((error) => {
     heading.textContent = error.message;
     main.append(link(location.href, "Try again"));
+  });
+  browserAPI.runtime.onMessage.addListener((message, sender, respond) => {
+    if (message.type !== "gallery-count") return;
+    ready.then((count) => respond(count || 0));
+    return true;
   });
 })();

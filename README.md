@@ -21,7 +21,7 @@ Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, wit
 
 ## Build
 
-Node.js 22+.
+Run `mise install` with mise activated, or install the Node.js version in [mise.toml](mise.toml) manually.
 
 ```sh
 npm ci

@@ -15,9 +15,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - uses: jdx/mise-action@v3
       - run: npm ci --ignore-scripts
       - run: sudo apt-get update && sudo apt-get install -y pngquant
       - run: npm run popup-states -- --check
@@ -27,9 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - uses: jdx/mise-action@v3
 
       - run: npm ci --omit=dev --ignore-scripts
       - name: Run unit tests
@@ -38,15 +34,24 @@ jobs:
       - name: Build store packages
         run: node build.mjs --zip
 
+      - name: Prepare versioned packages
+        id: packages
+        working-directory: dist
+        run: |
+          version=$(node -p "require('./chrome/manifest.json').version")
+          test "$version" = "$(node -p "require('./firefox/manifest.json').version")"
+          mkdir release
+          for file in imgur-fixer-chrome.zip imgur-fixer-firefox.{zip,xpi}; do
+            cp "$file" "release/${file%.*}-$version.${file##*.}"
+          done
+          (cd release && sha256sum *.zip *.xpi > SHA256SUMS.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: imgur-fixer
-          path: |
-            dist/imgur-fixer-firefox.xpi
-            dist/imgur-fixer-firefox.zip
-            dist/imgur-fixer-chrome.zip
-            dist/SHA256SUMS.txt
+          name: imgur-fixer-${{ steps.packages.outputs.version }}
+          path: dist/release/
           if-no-files-found: error
 
       - name: Publish GitHub release
@@ -54,9 +59,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files="dist/imgur-fixer-firefox.xpi dist/imgur-fixer-firefox.zip dist/imgur-fixer-chrome.zip dist/SHA256SUMS.txt"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" $files --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/release/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" $files --generate-notes --title "$GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" dist/release/* --generate-notes --title "$GITHUB_REF_NAME"
           fi

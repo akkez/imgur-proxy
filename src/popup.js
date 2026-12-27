@@ -101,17 +101,16 @@ allButton.onclick = () => changeAccess(allSites, false);
 $("#settings").onclick = () => browserAPI.runtime.openOptionsPage();
 
 async function showGallery(url, config) {
-  if (
-    !config.useRelay ||
-    url.hostname !== "imgur.com" ||
-    !/^\/(gallery|a)\/[\w-]+\/?$/i.test(url.pathname)
-  )
-    return;
+  if (!config.useRelay || !pageAPI(url.href)) return;
   const path = galleryPath(url.pathname);
   if (!path) return;
-  const data = await fetchGallery(path, config.relayUrl);
-  if (!data) return;
-  hint(data.items.length + " items in this gallery");
+  const viewerCount = await browserAPI.tabs
+    .sendMessage(tab.id, { type: "gallery-count" }, { frameId: 0 })
+    .catch(() => undefined);
+  const count =
+    viewerCount ?? (await fetchGallery(path, config.relayUrl))?.items.length;
+  if (!count) return;
+  hint(count + " items in this gallery");
   const download = $("#download");
   download.hidden = false;
   download.onclick = () => browserAPI.tabs.create({ url: archiveUrl(path) });

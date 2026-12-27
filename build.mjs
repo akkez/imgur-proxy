@@ -74,9 +74,9 @@ function build(name, { zip } = {}) {
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(join(src, file), dest);
   }
-  const zipLib = join(root, "node_modules/@zip.js/zip.js");
-  copyFileSync(join(zipLib, "dist/zip-native.js"), join(out, "zip.js"));
-  copyFileSync(join(zipLib, "LICENSE"), join(out, "zip-LICENSE.txt"));
+  const zipLib = join(root, "node_modules/fflate");
+  copyFileSync(join(zipLib, "umd/index.js"), join(out, "fflate.js"));
+  copyFileSync(join(zipLib, "LICENSE"), join(out, "fflate-LICENSE.txt"));
   const css = JSON.stringify(readFileSync(join(src, "viewer.css"), "utf8"));
   const nav = readFileSync(join(src, "gallery-nav.js"), "utf8");
   for (const name of ["viewer.js", "archive-worker.js"]) {

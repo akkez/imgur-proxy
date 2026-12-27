@@ -1,9 +1,27 @@
-importScripts("zip.js");
-zip.configure({ useWebWorkers: false });
+importScripts("fflate.js");
+
+class ZipLimitError extends Error {}
+
 self.onmessage = async ({ data: { entries, gallery } }) => {
   try {
-    const writer = new zip.ZipWriter(new zip.BlobWriter("application/zip"), {
-      level: 0,
+    if (entries.length + 1 >= 0xffff) throw new ZipLimitError();
+    const parts = [];
+    let size = 0;
+    let pending = [];
+    let buffered = 0;
+    const writer = new fflate.Zip((error, chunk, final) => {
+      if (error) throw error;
+      size += chunk.byteLength;
+      if (size >= 0xffffffff) throw new ZipLimitError();
+      pending.push(chunk);
+      buffered += chunk.byteLength;
+      if (final || buffered >= 8 * 1024 * 1024) {
+        parts.push(new Blob(pending));
+        pending = [];
+        buffered = 0;
+      }
+      if (final)
+        postMessage({ blob: new Blob(parts, { type: "application/zip" }) });
     });
     for (const [index, { name, url }] of entries.entries()) {
       postMessage({ index });
@@ -17,17 +35,23 @@ self.onmessage = async ({ data: { entries, gallery } }) => {
         !/^(image|video)\//i.test(response.headers.get("content-type"))
       )
         throw Error("Invalid media");
-      const blob = await response.blob();
-      if (!blob.size) throw Error("Empty media");
-      await writer.add(name, new zip.BlobReader(blob));
+      const file = new fflate.ZipPassThrough(name);
+      writer.add(file);
+      const reader = response.body.getReader();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        file.push(value);
+      }
+      if (!file.size) throw Error("Empty media");
+      file.push(new Uint8Array(), true);
     }
-    await writer.add(
-      "index.html",
-      new zip.TextReader(offlinePage(gallery, entries)),
-    );
-    postMessage({ blob: await writer.close() });
+    const page = new fflate.ZipPassThrough("index.html");
+    writer.add(page);
+    page.push(fflate.strToU8(offlinePage(gallery, entries)), true);
+    writer.end();
   } catch (error) {
-    postMessage({ error: true });
+    postMessage({ error: true, tooLarge: error instanceof ZipLimitError });
   }
 };
 

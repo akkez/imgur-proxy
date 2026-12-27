@@ -214,6 +214,25 @@ try {
   const archive = new URL(await page.evaluate(() => window.archiveTarget));
   assert.equal(archive.pathname, "/archive.html");
   assert.equal(archive.hash, "#/gallery/abcde");
+  for (const host of ["imgur.com", "m.imgur.com", "www.imgur.com"]) {
+    const result = await page.evaluate(async (host) => {
+      const url = new URL("https://" + host + "/a/AbCdE/embed?pub=true");
+      const button = document.querySelector("#download");
+      button.hidden = true;
+      chrome.tabs.sendMessage = async (id, message, options) =>
+        id === 1 && message.type === "gallery-count" && options.frameId === 0
+          ? 5
+          : 0;
+      await showGallery(url, { useRelay: true });
+      button.click();
+      return [
+        button.hidden,
+        document.querySelector("#hint span").textContent,
+        new URL(window.archiveTarget).hash,
+      ];
+    }, host);
+    assert.deepEqual(result, [false, "5 items in this gallery", "#/a/AbCdE"]);
+  }
   const nativeURL = "https://imgur.com/gallery/abcde";
   await page.route(nativeURL, (route) =>
     route.fulfill({

@@ -23,6 +23,6 @@
     "wrangler": "^4.177.0"
   },
   "dependencies": {
-    "@zip.js/zip.js": "2.29.0"
+    "fflate": "0.8.4"
   }
 }

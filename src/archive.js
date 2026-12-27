@@ -86,6 +86,13 @@ function download(entries, gallery) {
   }
   worker.onerror = fail;
   worker.onmessage = ({ data }) => {
+    if (data.tooLarge) {
+      worker.terminate();
+      progress.hidden = true;
+      statusLine.textContent =
+        "This gallery is too large for a standard ZIP. Download the files individually.";
+      return;
+    }
     if (data.error) return fail();
     if (data.blob) {
       worker.terminate();

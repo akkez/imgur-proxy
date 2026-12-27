@@ -408,8 +408,16 @@ async function fetchGallery(path, relayUrl) {
   });
   if (!response.ok)
     throw new Error("Gallery request failed: " + response.status);
-  const data = await response.json();
-  if (!data.single || !Array.isArray(data.items) || data.items.length < 2)
+  return archiveGallery(path, await response.json());
+}
+
+function archiveGallery(path, data) {
+  if (
+    !path ||
+    !data.single ||
+    !Array.isArray(data.items) ||
+    data.items.length < 2
+  )
     return;
   const items = data.items.map(({ id, ext, title, description }) => ({
     file: id + "." + ext,

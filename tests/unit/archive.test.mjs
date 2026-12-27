@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import fs from "node:fs";
-import * as zip from "@zip.js/zip.js";
+import * as fflate from "fflate";
 
 const script = fs.readFileSync(
   new URL("../../src/archive-worker.js", import.meta.url),
@@ -11,7 +11,7 @@ const script = fs.readFileSync(
 const entries = ["01-A1234.jpeg", "02-A1234.jpeg", "03-B5678.mp4"].map(
   (name) => ({ name, url: "https://example.org/" + name }),
 );
-async function run(fetch) {
+async function run(fetch, entriesToZip = entries) {
   const messages = [];
   const self = {};
   vm.runInNewContext(script, {
@@ -19,7 +19,8 @@ async function run(fetch) {
     __GALLERY_NAV__: "function galleryNav(){}",
     self,
     fetch,
-    zip,
+    fflate,
+    Blob,
     AbortSignal,
     importScripts() {},
     postMessage(message) {
@@ -35,7 +36,7 @@ async function run(fetch) {
       description: "</script><script>alert(1)</script>",
     })),
   };
-  await self.onmessage({ data: { entries, gallery } });
+  await self.onmessage({ data: { entries: entriesToZip, gallery } });
   return messages;
 }
 test("archive preserves order, duplicate images and original bytes without compression", async () => {
@@ -46,32 +47,40 @@ test("archive preserves order, duplicate images and original bytes without compr
       headers: { "content-type": video ? "video/mp4" : "image/jpeg" },
     });
   });
-  const reader = new zip.ZipReader(new zip.BlobReader(messages.at(-1).blob));
-  const files = await reader.getEntries();
-  const page = files.pop();
-  assert.equal(page.filename, "index.html");
-  const html = await page.getData(new zip.TextWriter());
+  const blob = messages.at(-1).blob;
+  assert.equal(blob.type, "application/zip");
+  const files = fflate.unzipSync(new Uint8Array(await blob.arrayBuffer()), {
+    filter(file) {
+      assert.equal(file.compression, 0);
+      return true;
+    },
+  });
+  assert.deepEqual(Object.keys(files), [
+    ...entries.map((e) => e.name),
+    "index.html",
+  ]);
+  const html = fflate.strFromU8(files["index.html"]);
   assert.match(html, /A &lt; B/);
   assert.match(html, /user\/a%2Fb/);
   assert.match(html, /&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>alert|example\.org/);
   assert.match(html, /<video [^>]*src="03-B5678.mp4"/);
   assert.match(html, /<img [^>]*src="01-A1234.jpeg"/);
-  assert.deepEqual(
-    files.map((f) => f.filename),
-    entries.map((e) => e.name),
-  );
-  for (const [index, file] of files.entries()) {
-    assert.equal(file.compressionMethod, 0);
+  for (const [index, entry] of entries.entries()) {
     assert.deepEqual(
-      await file.getData(new zip.Uint8ArrayWriter(), { checkSignature: true }),
+      files[entry.name],
       new Uint8Array([0, 255, index === 2 ? 2 : 1]),
     );
   }
-  await reader.close();
 });
-test("a partial response or HTML error cannot produce a gallery ZIP", async () => {
+test("ZIP64 entry counts are rejected before fetching", async () => {
+  const messages = await run(undefined, new Array(65534));
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].tooLarge, true);
+});
+test("an empty response, partial response or HTML error cannot produce a gallery ZIP", async () => {
   for (const response of [
+    new Response("", { headers: { "content-type": "image/jpeg" } }),
     new Response("error", { headers: { "content-type": "text/html" } }),
     new Response("partial", {
       status: 206,

@@ -264,3 +264,115 @@ main > .next-post {
     font-size: 14px;
   }
 }
+
+body.has-gallery {
+  padding-right: clamp(0px, 1340px - 100vw, 104px);
+}
+.gallery-nav {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-flow: column nowrap;
+  max-height: 92dvh;
+  gap: 8px;
+  background: #192526;
+  border: 1px solid #334541;
+  border-radius: 16px;
+  padding: 10px 4px 4px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: #82eabb;
+}
+.gallery-nav div {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #536b65 transparent;
+  padding: 3px;
+}
+.gallery-nav button {
+  position: relative;
+  display: block;
+  width: 68px;
+  aspect-ratio: 1;
+  background: #30403e;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  color: white;
+}
+.gallery-nav button + button {
+  margin-top: 9px;
+}
+.gallery-nav video {
+  pointer-events: none;
+}
+.gallery-nav video,
+.gallery-nav img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  vertical-align: top;
+}
+.gallery-nav button span,
+.gallery-nav i {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  padding: 1px 5px;
+  background: #071010db;
+  border-radius: 6px;
+  font: bold 11px/1.5 system-ui;
+}
+.gallery-nav i {
+  inset: 3px 3px auto auto;
+}
+.gallery-nav button:hover,
+.gallery-nav button:focus-visible {
+  outline: 2px solid white;
+}
+.gallery-nav [aria-current] {
+  box-shadow: 0 0 0 2px #6ee7b1;
+}
+.gallery-nav [aria-current] span {
+  background: #6ee7b1;
+  color: #10231c;
+}
+.post figure {
+  scroll-margin-top: 12px;
+}
+@media (max-width: 640px) {
+  body.has-gallery {
+    padding-right: 70px;
+  }
+  .gallery-nav {
+    right: 3px;
+    font-size: 11px;
+  }
+  .gallery-nav button {
+    width: 44px;
+  }
+}
+.gallery-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 16px 0 24px;
+}
+.gallery-heading h1 {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+}
+.gallery-heading button {
+  font-size: 14px;
+  background: #213732;
+  color: #82eabb;
+}
+.gallery-heading button:hover {
+  background: #325148;
+}

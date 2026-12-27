@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Imgur Fixer - unblock images, albums & videos",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Unblock images, albums & videos, restore forum embeds when Imgur is blocked in your region. Privacy-focused, minimal permissions.",
   "homepage_url": "https://github.com/akkez/imgur-fixer",
   "permissions": [

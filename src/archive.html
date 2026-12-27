@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Download gallery / imgur fixer</title>
+  <style>
+    body {
+      background: #101719;
+      color: #f0f8f6;
+      font: 16px/1.5 system-ui;
+      margin: 15vh auto;
+      max-width: 30rem;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    strong,
+    a {
+      color: #82eabb;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    button {
+      font: inherit;
+      font-weight: 650;
+      padding: 10px 16px;
+      background: #82eabb;
+      color: #10231c;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    progress {
+      width: 100%;
+      accent-color: #82eabb;
+    }
+  </style>
+  <strong>Imgur Fixer</strong>
+  <h1>Download gallery</h1>
+  <p role="status"></p>
+  <progress hidden></progress>
+  <button hidden></button>
+  <a hidden>Save ZIP again</a>
+  <script src="common.js"></script>
+  <script src="archive.js"></script>
+</html>

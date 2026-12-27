@@ -2,7 +2,7 @@
 
 Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, with minimal permissions.
 
-- [Add to Firefox](https://addons.mozilla.org/firefox/addon/imgur-proxy/)
+- [Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/imgur-fixer/)
 - [Add to Chrome](https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga)
 
 ![Embedded Imgur images on Cats blog](docs/images/02-embeds.png)
@@ -21,9 +21,10 @@ Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, wit
 
 ## Build
 
-Node.js 22+. No `npm install` needed.
+Node.js 22+.
 
 ```sh
+npm ci
 npm test
 npm run build
 ```

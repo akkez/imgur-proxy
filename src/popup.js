@@ -56,7 +56,7 @@ async function refreshState() {
     enabled && videoEnabled ? "on" : "off",
   );
   if (!videoEnabled) hint("Video & gallery relay is off", true);
-  else hint(siteAccess ? "" : "Direct links work without extra permissions");
+  else hint(siteAccess ? "" : "No extra permissions needed to browse imgur");
   $("footer").hidden = !siteAccess;
   siteButton.textContent = globalGranted
     ? "Revoke all-sites access"
@@ -113,7 +113,7 @@ async function init() {
     diagram.style.display = "none";
     $("#system").hidden = false;
     $("#site-host").textContent = "System browser page";
-    statusLabel("Unavailable");
+    $("#site-state").hidden = true;
     hint("Open a regular website to manage Imgur embeds");
   } else {
     diagram.style.display = "";
@@ -129,7 +129,6 @@ async function init() {
     for (const part of url.host.split(/(?<=[.:])/)) {
       host.append(part, document.createElement("wbr"));
     }
-    $("#wall").style.display = direct ? "none" : "";
     const kind = direct ? "Direct" : "Embedded";
     $("#images text").textContent =
       kind +

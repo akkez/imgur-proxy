@@ -66,7 +66,7 @@ try {
   );
   assert.equal(
     await page.locator("#allow-all + h2").innerText(),
-    "Check that Imgur embeds load",
+    "Check that imgur embeds load",
   );
   assert.equal(await page.locator("#allow-all ~ p a").count(), 1);
   assert.equal(

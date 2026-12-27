@@ -1,5 +1,5 @@
 // build.mjs — assemble dist/firefox and dist/chrome from src/ and the manifests.
-// No deps. Usage: node build.mjs [firefox|chrome] [--zip]
+// Usage: node build.mjs [firefox|chrome] [--zip]
 //   --zip  also writes dist/imgur-fixer-<target>.zip (manifest at the archive
 //          root, ready to upload to the Firefox / Chrome store).
 import {
@@ -30,6 +30,9 @@ console.log("Relay:", relay.origin);
 const SHARED = [
   "common.js",
   "viewer.js",
+  "archive.html",
+  "archive.js",
+  "archive-worker.js",
   "options.html",
   "options.css",
   "options.js",
@@ -71,13 +74,20 @@ function build(name, { zip } = {}) {
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(join(src, file), dest);
   }
-  const viewer = join(out, "viewer.js");
-  writeFileSync(
-    viewer,
-    readFileSync(viewer, "utf8").replace("__VIEWER_CSS__", () =>
-      JSON.stringify(readFileSync(join(src, "viewer.css"), "utf8")),
-    ),
-  );
+  const zipLib = join(root, "node_modules/@zip.js/zip.js");
+  copyFileSync(join(zipLib, "dist/zip-native.js"), join(out, "zip.js"));
+  copyFileSync(join(zipLib, "LICENSE"), join(out, "zip-LICENSE.txt"));
+  const css = JSON.stringify(readFileSync(join(src, "viewer.css"), "utf8"));
+  const nav = readFileSync(join(src, "gallery-nav.js"), "utf8");
+  for (const name of ["viewer.js", "archive-worker.js"]) {
+    const file = join(out, name);
+    const script = readFileSync(file, "utf8")
+      .replace("__VIEWER_CSS__", () => css)
+      .replace("__GALLERY_NAV__;", () =>
+        name === "viewer.js" ? nav : JSON.stringify(nav) + ";",
+      );
+    writeFileSync(file, script);
+  }
   const engine = join(out, "common.js");
   writeFileSync(
     engine,

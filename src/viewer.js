@@ -15,11 +15,7 @@
     )
   )
     return;
-  function el(tag, text, props = {}) {
-    const element = document.createElement(tag);
-    if (text) element.textContent = text;
-    return Object.assign(element, props);
-  }
+  __GALLERY_NAV__;
   const link = (href, label) => el("a", label, { href });
   const html = el("html", null, { lang: "en" });
   const head = el("head"),
@@ -88,10 +84,11 @@
       return;
     const file = item.id + "." + item.ext;
     const fig = el("figure");
+    fig.dataset.id = item.id;
     const gif = item.ext === "gif";
     function picture() {
       const target = image(file);
-      const a = link(gif ? routing.relayUrl + "/" + file : target);
+
       const img = el("img", null, {
         loading: "lazy",
         alt: item.title || "",
@@ -100,15 +97,13 @@
         img.addEventListener(
           "error",
           () => {
-            a.href = target;
             img.src = target;
           },
           { once: true },
         );
       }
-      img.src = a.href;
-      a.append(img);
-      return a;
+      img.src = gif ? routing.relayUrl + "/" + file : target;
+      return img;
     }
     if (gif || item.kind === "video") {
       const video = el("video", null, {
@@ -133,6 +128,18 @@
     caption.append(el("b", item.title), " ", item.description || "");
     fig.append(caption);
     return fig;
+  }
+  function thumbnail(fig) {
+    const thumb = el("img", null, { alt: "", loading: "lazy" });
+    const id = fig.dataset.id;
+    const files = ["b.jpg", "b.webp", "h.jpg"];
+    function loadThumb() {
+      if (files.length) thumb.src = image(id + files.shift());
+      else thumb.hidden = true;
+    }
+    thumb.addEventListener("error", loadThumb);
+    loadThumb();
+    return thumb;
   }
   function postMeta(post) {
     const row = el("div", null, { className: "post-meta" });
@@ -209,7 +216,7 @@
     const footer = el("footer");
     const store =
       browserAPI.runtime.getManifest().manifest_version === 2
-        ? "https://addons.mozilla.org/firefox/addon/imgur-proxy/"
+        ? "https://addons.mozilla.org/en-US/firefox/addon/imgur-fixer/"
         : "https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga";
     const credit = el("div");
     credit.append(
@@ -294,6 +301,25 @@
     if (!data.single) pagination(data.page, list.childElementCount > 0);
     else if (data.tags.length) main.append(tagLinks(data.tags));
     main.append(footer());
+    if (data.single && list.childElementCount > 1) {
+      galleryNav(list, thumbnail);
+      const bar = el("div", null, { className: "gallery-heading" });
+      const download = el("button", "↓ Download all (ZIP)");
+      download.addEventListener("click", () => {
+        browserAPI.runtime.sendMessage({
+          type: "archive",
+          title: data.title,
+          author: data.post?.author,
+          items: data.items.map(({ id, ext, title, description }) => ({
+            file: id + "." + ext,
+            title,
+            description,
+          })),
+        });
+      });
+      heading.before(bar);
+      bar.append(heading, download);
+    }
   }
   show().catch((error) => {
     heading.textContent = error.message;

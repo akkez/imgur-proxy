@@ -1,6 +1,6 @@
 {
   "name": "imgur-fixer-ext",
-  "version": "1.4",
+  "version": "1.5",
   "private": true,
   "type": "module",
   "description": "Unblock images, albums & videos, restore forum embeds when Imgur is blocked in your region. Privacy-focused, minimal permissions.",
@@ -20,5 +20,8 @@
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "2.29.0"
   }
 }

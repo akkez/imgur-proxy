@@ -151,10 +151,10 @@
       div.innerHTML = `<h2><i>${String(k + 1).padStart(2, "0")}</i>${title}</h2>`;
       const f = document.createElement("iframe");
       f.title = title;
-      const mock = `const galleryPath=path=>path,archiveUrl=()=>"#",fetchGallery=async()=>({items:Array(12)});
+      const mock = `const pageAPI=url=>url.startsWith("https://imgur.com/gallery/"),galleryPath=path=>path,archiveUrl=()=>"#",fetchGallery=async()=>({items:Array(12)});
 let relayUsed=${used};const RELAY="https://api.imgur-relay.workers.dev",DEFAULT_REDIRECT_TEMPLATE="default",warn=console.warn;
 let allowed=${i === 1 || i === 3},globalAccess=${i === 2};
-const browserAPI={tabs:{create:async()=>{},query:async()=>[{id:1,url:"${i === 5 ? "about:blank" : "https://" + host}"}],reload:async()=>{}},permissions:{contains:async a=>globalAccess||(a.origins[0]!=="*://*/*"&&allowed),request:async a=>a.origins[0]==="*://*/*"?globalAccess=true:allowed=true,remove:async a=>{relayUsed=false;if(a.origins[0]==="*://*/*")globalAccess=false;else allowed=false;return true}},runtime:{sendMessage:async m=>m.type==="relay-used"&&relayUsed,openOptionsPage:()=>{videoEnabled=!videoEnabled;refreshState()}}};
+const browserAPI={tabs:{sendMessage:async()=>12,create:async()=>{},query:async()=>[{id:1,url:"${i === 5 ? "about:blank" : "https://" + host}"}],reload:async()=>{}},permissions:{contains:async a=>globalAccess||(a.origins[0]!=="*://*/*"&&allowed),request:async a=>a.origins[0]==="*://*/*"?globalAccess=true:allowed=true,remove:async a=>{relayUsed=false;if(a.origins[0]==="*://*/*")globalAccess=false;else allowed=false;return true}},runtime:{sendMessage:async m=>m.type==="relay-used"&&relayUsed,openOptionsPage:()=>{videoEnabled=!videoEnabled;refreshState()}}};
 window.close=()=>{};
 const getStats=()=>({today:${today},total:${total || today}}),isFirstDay=()=>${!total},readRouting=()=>({useRelay:${![3,6,7].includes(i)},relayUrl:RELAY,redirectTemplate:DEFAULT_REDIRECT_TEMPLATE});`;
       f.srcdoc = template.replace("MOCK", () => mock);

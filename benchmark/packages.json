@@ -12,10 +12,10 @@
     "sha256": "abd582322d6af8672d724a4cb130d8904749375abe2061250659485afbb8c98a"
   },
   "c25": {
-    "name": "Imgur Proxy · akkez",
+    "name": "Imgur Fixer · akkez",
     "version": "1.4",
-    "url": "https://github.com/akkez/imgur-proxy/releases/download/v1.4/imgur-proxy-chrome.zip",
-    "sha256": "eb9448eb141d8d977fc92926a9604a851a73b4eab211038d10ef807b44626806"
+    "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOhPSU1wt4qD_A4Zo_I7g7mLp9K62AZbEreR1zpHpeQC8rrqUdHf8uc0HRwo8o2ouJzHxFt5nh69aH-w3TwotYxXbyymLb68TGIJhJtLTiHKH5P4KJxxH9cw8GZIUUAxlKa5XrNf9TFBdnYHe8VKQTso9dn0WnH/HMAMLKFKAEADMJGGDNIHIBJBEGEFEAGA_1_4_0_0.crx",
+    "sha256": "1d42004f039840715c50d22f8b3c194aba358994bf756a1a7ec92dc65a6506d0"
   },
   "c26": {
     "name": "ImgurPass",
@@ -78,7 +78,7 @@
     "sha256": "65f053aba98dfe4f1f355fffebad8a246ccf9c4b132c46c4bb06f0e496b09e7f"
   },
   "f12": {
-    "name": "Imgur Proxy",
+    "name": "Imgur Fixer",
     "version": "1.4",
     "url": "https://addons.mozilla.org/firefox/downloads/file/5473694/imgur_proxy-1.4.xpi",
     "sha256": "a6491320a2f5b928be10abd428a2c950548a1adea8ba474c6dc426a14b2cfae3"
@@ -156,10 +156,10 @@
     "sha256": "ea00e17a5f251630eeb44efe968a57c72acbc2b5b0686e39824f14023302ab2d"
   },
   "f25": {
-    "name": "Imgur Proxy · akkez",
+    "name": "Imgur Fixer · akkez",
     "version": "1.4",
-    "url": "https://github.com/akkez/imgur-proxy/releases/download/v1.4/imgur-proxy-firefox.xpi",
-    "sha256": "a875895c3e842f798f6c722edba6cf8e8b5e6bd6e6f335fd09fdaa67a7dd8e4b"
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5473694/imgur_proxy-1.4.xpi",
+    "sha256": "a6491320a2f5b928be10abd428a2c950548a1adea8ba474c6dc426a14b2cfae3"
   },
   "f26": {
     "name": "ImgurPass",

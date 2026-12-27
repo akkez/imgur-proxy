@@ -1,6 +1,6 @@
 // build.mjs — assemble dist/firefox and dist/chrome from src/ and the manifests.
 // No deps. Usage: node build.mjs [firefox|chrome] [--zip]
-//   --zip  also writes dist/imgur-proxy-<target>.zip (manifest at the archive
+//   --zip  also writes dist/imgur-fixer-<target>.zip (manifest at the archive
 //          root, ready to upload to the Firefox / Chrome store).
 import {
   readFileSync,
@@ -96,7 +96,7 @@ function build(name, { zip } = {}) {
 }
 
 function zipTarget(name, out) {
-  const zipPath = join(root, "dist", `imgur-proxy-${name}.zip`);
+  const zipPath = join(root, "dist", `imgur-fixer-${name}.zip`);
   rmSync(zipPath, { force: true });
   if (process.platform === "win32")
     execFileSync("tar.exe", ["-a", "-cf", zipPath, ...readdirSync(out)], {
@@ -104,7 +104,7 @@ function zipTarget(name, out) {
     });
   else execFileSync("zip", ["-X", "-q", "-r", zipPath, "."], { cwd: out });
   if (name === "firefox") copyFileSync(zipPath, zipPath.replace(/zip$/, "xpi"));
-  console.log(`zipped dist/imgur-proxy-${name}.zip`);
+  console.log(`zipped dist/imgur-fixer-${name}.zip`);
 }
 
 const args = process.argv.slice(2);
@@ -123,8 +123,8 @@ if (zip) {
   const files = targets
     .flatMap((name) =>
       name === "firefox"
-        ? ["imgur-proxy-firefox.zip", "imgur-proxy-firefox.xpi"]
-        : ["imgur-proxy-chrome.zip"],
+        ? ["imgur-fixer-firefox.zip", "imgur-fixer-firefox.xpi"]
+        : ["imgur-fixer-chrome.zip"],
     )
     .sort();
   const lines = files.map((file) => {

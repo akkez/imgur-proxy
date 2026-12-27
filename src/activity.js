@@ -4,8 +4,8 @@ action.setBadgeBackgroundColor({ color: "#666666" });
 function updateBadge(tabId, count) {
   const text = count ? String(count) : "";
   const title = count
-    ? `Imgur Proxy (${count} ${count === 1 ? "request" : "requests"} proxied)`
-    : "Imgur Proxy";
+    ? `Imgur Fixer (${count} ${count === 1 ? "request" : "requests"} proxied)`
+    : "Imgur Fixer";
   action.setBadgeText({ tabId, text }).catch(() => {});
   action.setTitle({ tabId, title }).catch(() => {});
 }
@@ -72,6 +72,7 @@ function recordRoute(tabId) {
     }, 500);
 }
 browserAPI.tabs.onUpdated.addListener((id, info) => {
+  if (info.url && !info.status && !navigating.has(id)) forgetRelay(id);
   if (info.status === "complete") navigating.delete(id);
   if (info.status === "loading") {
     if (!navigating.delete(id)) forgetRelay(id);

@@ -18,8 +18,8 @@ import certifi
 
 ROOT = Path(__file__).resolve().parent
 PACKAGES = json.loads((ROOT / "packages.json").read_text(encoding="utf-8"))
-BOARD = "https://akkez.github.io/imgur-proxy/media-tests/"
-BOARD_SHA = "2534f99f4c3f358334a4c597a121151e1fcb38280de645a8be63e5cff6124910"
+BOARD = "https://akkez.github.io/imgur-fixer/media-tests/"
+BOARD_SHA = "2526129bc7db0ce74c60d20b564f7cb0c1326972b14207dc34a9fcd671f047d3"
 LIMIT = 64 * 1024 * 1024
 
 

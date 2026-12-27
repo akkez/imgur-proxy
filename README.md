@@ -1,9 +1,9 @@
-# Imgur Proxy
+# Imgur Fixer
 
 Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, with minimal permissions.
 
 - [Add to Firefox](https://addons.mozilla.org/firefox/addon/imgur-proxy/)
-- [Add to Chrome](https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga)
+- [Add to Chrome](https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga)
 
 ![Embedded Imgur images on Cats blog](docs/images/02-embeds.png)
 
@@ -13,7 +13,7 @@ Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, wit
 - Proxies videos and Imgur’s social features (galleries, posts and search) through a [Cloudflare Worker](worker/README.md).
 - Only requests access to `imgur.com` by default.
 - Unblocks Imgur embeds on other websites.
-  - Choose **Unblock media** in the toolbar popup to allow just the current site.
+  - Choose **Allow on this site** in the toolbar popup to allow just the current site.
   - Choose **Allow on all sites** to skip granting access site by site.
 - Configurable Cloudflare relay URL and Imgur image redirect template (Firefox only).
 

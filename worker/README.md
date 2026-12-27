@@ -1,4 +1,4 @@
-# Imgur Proxy relay
+# Imgur Fixer relay
 
 This Cloudflare Worker handles original GIFs, videos, posts, galleries and search.
 

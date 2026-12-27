@@ -14,7 +14,7 @@ function renderPerm() {
     allowBtn.className = "danger";
   } else {
     permStatus.textContent =
-      "Allow access below to enable embedded Imgur content on all sites right away. To allow just one site, open Imgur Proxy there and choose “Unblock media”.";
+      "Allow access below to enable embedded Imgur content on all sites right away. To allow just one site, open Imgur Fixer there and choose “Allow on this site”.";
     allowBtn.textContent = "Allow on all sites";
     allowBtn.className = "";
   }

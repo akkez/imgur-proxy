@@ -34,11 +34,11 @@ test("badge and tooltip track requests per tab and reset on navigation", () => {
   record(2);
   record(1);
   assert.equal(badges.get(1), "2");
-  assert.equal(titles.get(1), "Imgur Proxy (2 requests proxied)");
+  assert.equal(titles.get(1), "Imgur Fixer (2 requests proxied)");
   update(1, { status: "loading" });
   assert.equal(badges.get(1), "");
-  assert.equal(titles.get(1), "Imgur Proxy");
-  assert.equal(titles.get(2), "Imgur Proxy (1 request proxied)");
+  assert.equal(titles.get(1), "Imgur Fixer");
+  assert.equal(titles.get(2), "Imgur Fixer (1 request proxied)");
 });
 
 test("relay activity is scoped to a tab and its current navigation", () => {
@@ -73,6 +73,9 @@ test("relay activity is scoped to a tab and its current navigation", () => {
   note({ tabId: 1, type: "media" }, relay + "/abcde.mp4");
   assert.equal(shown(1), true);
   assert.equal(shown(2), false);
+  update(1, { url: "https://example.com/next" });
+  assert.equal(shown(1), false);
+  note({ tabId: 1, type: "media" }, relay + "/abcde.mp4");
   update(1, { status: "loading" });
   assert.equal(shown(1), false);
   note({ tabId: 2, type: "main_frame" }, relay + "/");

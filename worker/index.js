@@ -1,5 +1,5 @@
 // Based on the ImgurPass Cloudflare Worker by kemuriXD,
-// substantially reworked for Imgur Proxy by akkez
+// substantially reworked for Imgur Fixer by akkez
 // https://github.com/kemuriXD/ImgurPass/tree/main/worker (MIT, see LICENSE-ImgurPass).
 import config from "./config.js";
 

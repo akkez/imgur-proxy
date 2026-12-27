@@ -1,9 +1,9 @@
 {
-  "name": "imgur-proxy-ext",
+  "name": "imgur-fixer-ext",
   "version": "1.4",
   "private": true,
   "type": "module",
-  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo or Cloudflare. Privacy-focused, minimal permissions",
+  "description": "Unblock images, albums & videos, restore forum embeds when Imgur is blocked in your region. Privacy-focused, minimal permissions.",
   "scripts": {
     "test": "node --test",
     "test:smoke:chrome": "node tests/smoke/chrome.mjs",

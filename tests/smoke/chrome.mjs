@@ -52,7 +52,7 @@ try {
   );
   await page.waitForSelector("#allow-all:enabled");
   const testsLink = page.locator(
-    'a[href="https://akkez.github.io/imgur-proxy/media-tests/"]',
+    'a[href="https://akkez.github.io/imgur-fixer/media-tests/"]',
   );
   assert.equal(await testsLink.getAttribute("target"), "_blank");
   assert.equal(
@@ -79,7 +79,7 @@ try {
   );
   assert.equal(
     await page
-      .locator('footer a[href="https://github.com/akkez/imgur-proxy"]')
+      .locator('footer a[href="https://github.com/akkez/imgur-fixer"]')
       .count(),
     1,
   );
@@ -159,6 +159,28 @@ try {
   });
   assert.equal(await page.textContent("#site-state"), "Embeds off");
   assert.equal(await page.textContent("#toggle-site"), "Allow on this site");
+  assert.equal(await page.isVisible("#videos"), false);
+  await page.evaluate(async () => {
+    chrome.permissions.contains = async () => true;
+    await refreshState();
+  });
+  assert.equal(await page.isVisible("#videos"), false);
+  await sw.evaluate(() =>
+    noteRelay({ tabId: 1, type: "media" }, RELAY + "/abcde.mp4"),
+  );
+  await page.evaluate(() => refreshState());
+  assert.equal(await page.isVisible("#videos.on"), true);
+  await sw.evaluate(() => forgetRelay(1));
+  await page.evaluate(async () => {
+    videoEnabled = false;
+    await refreshState();
+  });
+  assert.equal(await page.isVisible("#videos:not(.on)"), true);
+  await page.evaluate(async () => {
+    chrome.tabs.query = async () => [{ id: 1, url: "https://imgur.com/" }];
+    await init();
+  });
+  assert.equal(await page.isVisible("#videos.on"), true);
   await page.evaluate(() =>
     renderStats({ today: 123456, total: 123456789, firstDay: "2000-01-01" }),
   );
@@ -359,7 +381,7 @@ try {
   assert.equal(await page.locator('video[src$="aKM2cc1.mp4"]').count(), 1);
   assert.match(
     await page.locator("output").innerText(),
-    /^\d+ of 39 loaded \/ \d+ failed \/ \d+ pending$/,
+    /^\d+ of 39 success \/ \d+ failed \/ \d+ pending \/ \d+ geoblocked$/,
   );
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });

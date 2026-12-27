@@ -12,7 +12,7 @@ python3 -m venv .venv
 
 On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`. Only macOS arm64 has been tested. To use local tools, set absolute paths in CHROME_BINARY (Chrome for Testing), CHROMEDRIVER, FIREFOX_BINARY and GECKODRIVER. Set both paths for a browser when using a local driver.
 
-The default sample compares a clean profile with Imgur Proxy 1.4 granted access only to the benchmark site in each browser. Use `--browser chrome` or `--browser firefox` to run one. Open the printed report.html path to inspect scores, screenshots and page destinations.
+The default sample compares a clean profile with Imgur Fixer 1.4 granted access only to the benchmark site in each browser. Use `--browser chrome` or `--browser firefox` to run one. Open the printed report.html path to inspect scores, screenshots and page destinations.
 
 ## Full comparison
 
@@ -27,8 +27,12 @@ The full suite executes third-party extensions with their declared permissions i
 
 ## Inputs
 
+The sample pins the Chrome Web Store CRX and Firefox Add-ons XPI for Imgur Fixer 1.4 by file URL and SHA-256. The published scores used GitHub release archives. Their code and assets match the store builds byte for byte. The archives differ in store metadata, manifest formatting and Chrome’s update URL.
+
+Keep a copy of `cache/c25.crx` and `cache/f25.xpi` after running `--prepare-only` in case a store removes its file. If you cached the GitHub builds, use a fresh directory with `--cache cache/store` for both preparation and replay.
+
 packages.json identifies the original download URLs, versions and SHA-256 hashes. No extensions, drivers or browsers are included. Packages must match the recorded hash before extraction. A store can replace or remove a package. Missing or mismatched builds are skipped, listed in the report and cause a nonzero exit. To use an archived original, put it in cache/ under the key in packages.json, for example c1.crx or f10.xpi. ZIP files are accepted too. Use `--cache PATH` for another directory. The cached-only flag applies to extensions. The live page, media, proxies and browser provisioning still require network access.
 
-The runner checks the SHA-256 of https://akkez.github.io/imgur-proxy/media-tests/ before starting browsers. Each profile loads 39 items, scrolls the page, refreshes, then opens 15 links. The score uses the refreshed board. Videos are a subset of media. A page counts when it contains a qualifying image or video element and lacks a known error title. A mirror or single image can count. Check the album and search PNGs for context.
+The runner checks the SHA-256 of https://akkez.github.io/imgur-fixer/media-tests/ before starting browsers. Each profile loads 39 items, scrolls the page, refreshes, then opens 15 links. The score uses the refreshed board. Videos are a subset of media. A page counts when it contains a qualifying image or video element and lacks a known error title. A mirror or single image can count. Check the album and search PNGs for context.
 
 Runs are stored under runs/ in UTC. Inspect plan.json for profile keys and skipped builds. Each pairs/ subfolder contains the two loads of one profile, network logs, browser version, screenshots and navigation results. The HTML is a local score report. Static feature classifications from the comparison page are not recomputed. Hosts, caches, availability, timing and location can change results. Review logs before sharing them.

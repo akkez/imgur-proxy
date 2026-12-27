@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Imgur Proxy",
+  "name": "Imgur Fixer - unblock images, albums & videos",
   "version": "1.4",
-  "description": "Unblocks Imgur videos, photos and galleries using DuckDuckGo or Cloudflare. Privacy-focused, minimal permissions",
-  "homepage_url": "https://github.com/akkez/imgur-proxy",
+  "description": "Unblock images, albums & videos, restore forum embeds when Imgur is blocked in your region. Privacy-focused, minimal permissions.",
+  "homepage_url": "https://github.com/akkez/imgur-fixer",
   "permissions": [
     "storage",
     "activeTab",
@@ -23,7 +23,7 @@
     "128": "icon/icon-128.png"
   },
   "action": {
-    "default_title": "Imgur Proxy",
+    "default_title": "Imgur Fixer",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icon/icon-16.png",

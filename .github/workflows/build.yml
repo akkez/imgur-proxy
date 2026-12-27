@@ -27,11 +27,11 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: imgur-proxy
+          name: imgur-fixer
           path: |
-            dist/imgur-proxy-firefox.xpi
-            dist/imgur-proxy-firefox.zip
-            dist/imgur-proxy-chrome.zip
+            dist/imgur-fixer-firefox.xpi
+            dist/imgur-fixer-firefox.zip
+            dist/imgur-fixer-chrome.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -40,7 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files="dist/imgur-proxy-firefox.xpi dist/imgur-proxy-firefox.zip dist/imgur-proxy-chrome.zip dist/SHA256SUMS.txt"
+          files="dist/imgur-fixer-firefox.xpi dist/imgur-fixer-firefox.zip dist/imgur-fixer-chrome.zip dist/SHA256SUMS.txt"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" $files --clobber
           else

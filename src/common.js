@@ -1,5 +1,5 @@
 const browserAPI = globalThis.browser || globalThis.chrome;
-const log = (...args) => console.debug("[Imgur Proxy]", ...args);
+const log = (...args) => console.debug("[Imgur Fixer]", ...args);
 const warn = console.warn;
 const RELAY = "__RELAY__";
 const DDG = "https://external-content.duckduckgo.com/iu/?u=";

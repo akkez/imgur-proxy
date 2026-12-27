@@ -210,16 +210,16 @@
     const store =
       browserAPI.runtime.getManifest().manifest_version === 2
         ? "https://addons.mozilla.org/firefox/addon/imgur-proxy/"
-        : "https://chromewebstore.google.com/detail/imgur-proxy/hmamlkfkaeadmjggdnihibjbegefeaga";
+        : "https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga";
     const credit = el("div");
     credit.append(
       "rendered by ",
-      link(store, "Imgur Proxy"),
+      link(store, "Imgur Fixer"),
       " as imgur.com is unavailable in your region",
     );
     footer.append(
       credit,
-      link("https://github.com/akkez/imgur-proxy", "source code"),
+      link("https://github.com/akkez/imgur-fixer", "source code"),
     );
     return footer;
   }

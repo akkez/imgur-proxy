@@ -35,6 +35,15 @@ async function refreshState() {
   }
   const enabled = !siteAccess || siteGranted || globalGranted;
   $("#images").classList.toggle("on", enabled);
+  const showRelay =
+    !siteAccess ||
+    !videoEnabled ||
+    (enabled &&
+      (await browserAPI.runtime
+        .sendMessage({ type: "relay-used", tabId: tab.id })
+        .catch(() => false)));
+  $("#videos").style.display = showRelay ? "" : "none";
+  diagram.setAttribute("viewBox", showRelay ? "0 0 320 138" : "0 0 320 109");
   $("#videos").classList.toggle("on", enabled && videoEnabled);
   statusLabel(
     !enabled
@@ -46,7 +55,7 @@ async function refreshState() {
           : "Direct links on",
     enabled && videoEnabled ? "on" : "off",
   );
-  if (enabled && !videoEnabled) hint("Video relay is turned off", true);
+  if (!videoEnabled) hint("Video & gallery relay is off", true);
   else hint(siteAccess ? "" : "Direct links work without extra permissions");
   $("footer").hidden = !siteAccess;
   siteButton.textContent = globalGranted
@@ -129,7 +138,7 @@ async function init() {
         ? " (DuckDuckGo)"
         : "");
     $("#videos text").textContent =
-      kind + " videos" + (config.relayUrl === RELAY ? " (Cloudflare)" : "");
+      "Videos & galleries" + (config.relayUrl === RELAY ? " (Cloudflare)" : "");
     try {
       await refreshState();
     } catch (error) {

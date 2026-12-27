@@ -1,4 +1,4 @@
-# Imgur Proxy Privacy Policy
+# Imgur Fixer Privacy Policy
 
 The extension has no analytics, ads, accounts or telemetry.
 

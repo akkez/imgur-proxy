@@ -15,7 +15,7 @@ from selenium import webdriver as W
 from selenium.webdriver.chrome.service import Service as C
 from selenium.webdriver.firefox.service import Service as F
 
-url = "https://akkez.github.io/imgur-proxy/media-tests/"
+url = "https://akkez.github.io/imgur-fixer/media-tests/"
 
 
 def run(key):

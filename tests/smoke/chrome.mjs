@@ -188,6 +188,37 @@ try {
     await page.textContent("#stats"),
     "123456 requests today (123456789 total)",
   );
+  assert.equal(await page.isVisible("#download"), false);
+  await page.route(relay + "/v1/gallery/abcde?meta=1", (route) =>
+    route.fulfill({
+      json: {
+        single: true,
+        items: [
+          { id: "abcde", ext: "jpg" },
+          { id: "fghij", ext: "png" },
+        ],
+      },
+    }),
+  );
+  await page.evaluate(async () => {
+    chrome.tabs.query = async () => [
+      { id: 1, url: "https://imgur.com/gallery/abcde" },
+    ];
+    chrome.tabs.create = async ({ url }) => {
+      window.archiveTarget = url;
+    };
+    await init();
+  });
+  await page.click("#download", { timeout: 5000 });
+  assert.equal(await page.textContent("#hint span"), "2 items in this gallery");
+  const archive = new URL(await page.evaluate(() => window.archiveTarget));
+  assert.equal(archive.pathname, "/archive.html");
+  assert.deepEqual(
+    JSON.parse(decodeURIComponent(archive.hash.slice(1))).items.map(
+      (item) => item.file,
+    ),
+    ["abcde.jpg", "fghij.png"],
+  );
   const nativeURL = "https://imgur.com/gallery/abcde";
   await page.route(nativeURL, (route) =>
     route.fulfill({

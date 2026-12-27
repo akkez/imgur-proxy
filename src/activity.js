@@ -138,33 +138,6 @@ browserAPI.runtime.onMessage.addListener((message, sender) => {
     !pageAPI(sender.url)
   )
     return;
-  const { items, title, author } = message;
-  if (
-    !Array.isArray(items) ||
-    items.length < 2 ||
-    !items.every(({ file }) =>
-      /^[a-z0-9]{5,10}\.(mp4|webm|gif|png|jpe?g|webp|avif)$/i.test(file),
-    )
-  )
-    return;
-  const id = new URL(sender.url).pathname
-    .split("/")
-    .filter(Boolean)
-    .pop()
-    .split("-")
-    .pop();
-  browserAPI.tabs.create({
-    url:
-      browserAPI.runtime.getURL("archive.html") +
-      "#" +
-      encodeURIComponent(
-        JSON.stringify({
-          id,
-          items,
-          title,
-          author,
-          path: new URL(sender.url).pathname,
-        }),
-      ),
-  });
+  const url = archiveUrl(sender.url, message);
+  if (url) browserAPI.tabs.create({ url });
 });

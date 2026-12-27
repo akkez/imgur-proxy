@@ -387,3 +387,29 @@ async function installChromeRules(relayUrl, useRelay = true) {
     addRules: chromeRules(relayUrl, useRelay),
   });
 }
+
+function archiveUrl(raw, { items, title, author }) {
+  if (
+    !Array.isArray(items) ||
+    items.length < 2 ||
+    !items.every(({ file }) =>
+      /^[a-z0-9]{5,10}\.(mp4|webm|gif|png|jpe?g|webp|avif)$/i.test(file),
+    )
+  )
+    return;
+  const path = new URL(raw).pathname.replace(/\/$/, "");
+  const id = path.split("/").filter(Boolean).pop().split("-").pop();
+  return (
+    browserAPI.runtime.getURL("archive.html") +
+    "#" +
+    encodeURIComponent(
+      JSON.stringify({
+        id,
+        items,
+        title,
+        author,
+        path,
+      }),
+    )
+  );
+}

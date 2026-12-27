@@ -157,3 +157,7 @@ button.link:hover {
   font-size: 13px;
   font-weight: 550;
 }
+#download {
+  width: 100%;
+  margin-top: 9px;
+}

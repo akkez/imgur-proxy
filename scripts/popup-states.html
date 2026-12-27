@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <meta name="viewport" content="width=device-width, initial-scale=1" /><meta
+    charset="utf-8"
+  /><title>imgur fixer · Popup states</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #e9edf1;
+      color: #253142;
+      font: 14px system-ui;
+      margin: 0;
+    }
+    main {
+      width: 1468px;
+      margin: auto;
+      padding: 20px 0;
+    }
+    header,
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .legend {
+      font-size: 13px;
+    }
+    .legend svg {
+      width: 70px;
+      height: 24px;
+      background: #112827;
+      border-radius: 6px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #c4cdd7;
+      border-radius: 7px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    article {
+      display: grid;
+      grid-template-columns: repeat(4, 352px);
+      gap: 18px 20px;
+    }
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 7px 4px;
+    }
+    i {
+      font: 12px monospace;
+      color: #66778a;
+      margin-right: 9px;
+    }
+    iframe {
+      width: 352px;
+      height: 310px;
+      display: block;
+      border: none;
+      border-radius: 18px;
+      box-shadow: 0 5px 13px #22334417;
+    }
+    @media (max-width: 1000px) {
+      main {
+        width: min(724px, 96vw);
+      }
+      article {
+        grid-template-columns: repeat(auto-fit, 352px);
+        justify-content: center;
+      }
+    }
+    @media (max-width: 735px) {
+      main {
+        width: 352px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>imgur fixer &nbsp; / &nbsp; Popup states</h1>
+      <div class="legend"></div>
+    </header>
+    <p>Images always shown · Videos &amp; galleries shown on Imgur, after relay use or when disabled. Request counts cover all sites.</p>
+    <article></article>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    function contact(on, x, y, c) {
+      if (!on)
+        return `<g transform="translate(${x} ${y})" stroke="#ffc186" stroke-width="2" stroke-linejoin="round" fill="none"><path d="M-30 0H-19M17 0H30M-11 -3H-6M-11 3H-6"/><path fill="#112827" d="M-11 -6H-14Q-20 -6 -20 0T-14 6H-11ZM8 -6H12Q18 -6 18 0T12 6H8Z"/></g>`;
+      return `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2.4" fill="#112827"><path d="M-30 0H-12M12 0H30${on ? "M-12 0H12" : ""}"/>${on ? "" : [-12, 12].map((n) => `<circle cx="${n}" r="3.4"/>`).join("")}</g>`;
+    }
+    $(".legend").innerHTML =
+      [true, false]
+        .map(
+          (on) =>
+            `<svg>${contact(on, 35, 12, on ? "#72e6b9" : "#a3b4ba")}</svg><span>${on ? "Connected" : "Disconnected"}</span>`,
+        )
+        .join("") +
+      '<button onclick="location.reload()">Reset examples</button>';
+    const states = [
+      ["Site allowed · no relay activity", "reddit.com", 1, 12, 48],
+      ["Video redirected · relay on", "reddit.com", 1, 12, 48, true],
+      ["No site access · relay on", "reddit.com", 0, 0, 36],
+      ["Site allowed · relay off", "reddit.com", 3, 12, 48],
+      ["No site access · relay off", "reddit.com", 7, 0],
+      ["First request", "reddit.com", 1, 1],
+      ["New day", "reddit.com", 1, 0, 12480],
+      ["All sites allowed", "reddit.com", 2, 735, 12480],
+      [
+        "Long hostname",
+        "photography-community.northwest.forum.example.co.uk",
+        0,
+        735,
+        12480,
+      ],
+      ["IPv4 with port", "192.168.1.42:8080", 1, 735, 12480],
+      [
+        "IPv6 with port",
+        "[2001:db8:1234:5678:abcd:ef01:2345:6789]:8443",
+        0,
+        1,
+        12481,
+      ],
+      ["Large counters", "localhost:3000", 2, 123456, 123456789],
+      ["Embedded gallery · relay used", "reddit.com", 1, 735, 12480, true],
+      ["Direct link", "imgur.com", 4, 735, 12480],
+      ["Direct link · relay off", "i.imgur.com", 6, 3, 12500],
+      ["System browser page", "System browser page", 5, 735, 12480],
+      ["Gallery · ZIP download", "imgur.com/gallery/abcde", 8, 735, 12480],
+    ];
+    const template = __POPUP_HTML__;
+
+    states.forEach(([title, host, i, today, total, used = false], k) => {
+      const div = document.createElement("div");
+      div.innerHTML = `<h2><i>${String(k + 1).padStart(2, "0")}</i>${title}</h2>`;
+      const f = document.createElement("iframe");
+      f.title = title;
+      const mock = `const galleryPath=path=>path,archiveUrl=()=>"#",fetchGallery=async()=>({items:Array(12)});
+let relayUsed=${used};const RELAY="https://api.imgur-relay.workers.dev",DEFAULT_REDIRECT_TEMPLATE="default",warn=console.warn;
+let allowed=${i === 1 || i === 3},globalAccess=${i === 2};
+const browserAPI={tabs:{create:async()=>{},query:async()=>[{id:1,url:"${i === 5 ? "about:blank" : "https://" + host}"}],reload:async()=>{}},permissions:{contains:async a=>globalAccess||(a.origins[0]!=="*://*/*"&&allowed),request:async a=>a.origins[0]==="*://*/*"?globalAccess=true:allowed=true,remove:async a=>{relayUsed=false;if(a.origins[0]==="*://*/*")globalAccess=false;else allowed=false;return true}},runtime:{sendMessage:async m=>m.type==="relay-used"&&relayUsed,openOptionsPage:()=>{videoEnabled=!videoEnabled;refreshState()}}};
+window.close=()=>{};
+const getStats=()=>({today:${today},total:${total || today}}),isFirstDay=()=>${!total},readRouting=()=>({useRelay:${![3,6,7].includes(i)},relayUrl:RELAY,redirectTemplate:DEFAULT_REDIRECT_TEMPLATE});`;
+      f.srcdoc = template.replace("MOCK", () => mock);
+      f.onload = () =>
+        new ResizeObserver(() => {
+          f.style.height =
+            Math.ceil(f.contentDocument.body.getBoundingClientRect().height) +
+            "px";
+          fit();
+        }).observe(f.contentDocument.body);
+      div.append(f);
+      $("article").append(div);
+      return f;
+    });
+    function fit() {
+      $("main").style.zoom =
+        innerWidth <= 1000
+          ? Math.min(1, innerWidth / 368)
+          : Math.min(
+              innerWidth / 1508,
+              Math.max(0.72, innerHeight / Math.ceil($("main").offsetHeight)),
+              1.25,
+            );
+    }
+    onresize = fit;
+    fit();
+  </script>
+</html>

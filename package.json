@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test",
     "test:smoke:chrome": "node tests/smoke/chrome.mjs",
+    "popup-states": "node scripts/popup-states.mjs",
     "build": "node build.mjs",
     "build:firefox": "node build.mjs firefox",
     "build:chrome": "node build.mjs chrome",

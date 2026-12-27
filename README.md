@@ -32,6 +32,12 @@ npm run build
 - Firefox — load `dist/firefox/manifest.json` from `about:debugging#/runtime/this-firefox`.
 - Chrome — enable Developer mode at `chrome://extensions` and load `dist/chrome` unpacked.
 
+## Popup snapshots
+
+With Chrome and `pngquant` installed, run `npm run popup-states` after editing the popup or the examples in `scripts/popup-states.html`. Commit both generated files in `docs/popup-states/`. Set `CHROME` to use another Chromium executable.
+
+`npm run popup-states -- --check` verifies the committed pair and renders the examples to check for clipping. The checksum covers the source HTML and the committed PNG together so system font differences across platforms do not invalidate a snapshot.
+
 ## Loicense
 
 MIT

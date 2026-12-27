@@ -107,32 +107,14 @@ async function showGallery(url, config) {
     !/^\/(gallery|a)\/[\w-]+\/?$/i.test(url.pathname)
   )
     return;
-  const api = pageAPI(url.href, config.relayUrl);
-  if (!api) return;
-  const response = await fetch(api, {
-    credentials: "omit",
-    redirect: "error",
-    referrerPolicy: "no-referrer",
-    signal: AbortSignal.timeout(18000),
-  });
-  if (!response.ok) return;
-  const data = await response.json();
-  if (!data.single || !Array.isArray(data.items) || data.items.length < 2)
-    return;
-  const archive = archiveUrl(url.href, {
-    title: data.title,
-    author: data.post?.author,
-    items: data.items.map(({ id, ext, title, description }) => ({
-      file: id + "." + ext,
-      title,
-      description,
-    })),
-  });
-  if (!archive) return;
+  const path = galleryPath(url.pathname);
+  if (!path) return;
+  const data = await fetchGallery(path, config.relayUrl);
+  if (!data) return;
   hint(data.items.length + " items in this gallery");
   const download = $("#download");
   download.hidden = false;
-  download.onclick = () => browserAPI.tabs.create({ url: archive });
+  download.onclick = () => browserAPI.tabs.create({ url: archiveUrl(path) });
 }
 
 async function init() {

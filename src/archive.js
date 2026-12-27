@@ -2,11 +2,8 @@ const statusLine = document.querySelector("p");
 const progress = document.querySelector("progress");
 const button = document.querySelector("button");
 const save = document.querySelector("a");
-const gallery = JSON.parse(decodeURIComponent(location.hash.slice(1)));
-const { id, items } = gallery;
-const files = items.map((item) => item.file);
-progress.max = files.length;
-save.download = "imgur-gallery-" + id + ".zip";
+const path = galleryPath(location.hash.slice(1));
+window.addEventListener("hashchange", () => location.reload());
 
 function offer(label, action) {
   button.hidden = false;
@@ -18,11 +15,34 @@ async function start() {
   button.hidden = true;
   progress.hidden = true;
   statusLine.textContent = "Preparing gallery…";
+  if (!path) {
+    statusLine.textContent =
+      "Invalid gallery link. Open the gallery on imgur and try again.";
+    return;
+  }
+  try {
+    await prepare();
+  } catch (error) {
+    warn(error);
+    statusLine.textContent = "Could not load the gallery.";
+    offer("Try again", start);
+  }
+}
+
+async function prepare() {
   const routing = await readRouting();
   if (!routing.useRelay) {
     statusLine.textContent = "Enable the relay to download this gallery.";
     return;
   }
+  const gallery = await fetchGallery(path, routing.relayUrl);
+  if (!gallery) {
+    statusLine.textContent = "No downloadable gallery found.";
+    return;
+  }
+  const files = gallery.items.map((item) => item.file);
+  progress.max = files.length;
+  save.download = "imgur-gallery-" + path.split("/").pop() + ".zip";
   const entries = files.map((file, index) => {
     const media = /\.(mp4|webm|gif)$/.test(file);
     const url = media
@@ -42,11 +62,17 @@ async function start() {
         proxy.hostname +
         " to read the full-size images. The ZIP is created on this device.";
       offer("Allow and download", async () => {
-        if (await browserAPI.permissions.request(access)) start();
+        if (await browserAPI.permissions.request(access))
+          download(entries, gallery);
       });
       return;
     }
   }
+  download(entries, gallery);
+}
+
+function download(entries, gallery) {
+  button.hidden = true;
   const worker = new Worker("archive-worker.js");
   progress.hidden = false;
   progress.value = 0;
@@ -65,7 +91,7 @@ async function start() {
       worker.terminate();
       progress.hidden = true;
       statusLine.textContent =
-        files.length + " files ready. Check your downloads.";
+        entries.length + " files ready. Check your downloads.";
       save.href = URL.createObjectURL(data.blob);
       save.hidden = false;
       save.click();
@@ -76,7 +102,7 @@ async function start() {
       "Adding " +
       (data.index + 1) +
       " of " +
-      files.length +
+      entries.length +
       " / " +
       entries[data.index].name;
   };

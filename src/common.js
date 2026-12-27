@@ -388,28 +388,39 @@ async function installChromeRules(relayUrl, useRelay = true) {
   });
 }
 
-function archiveUrl(raw, { items, title, author }) {
+function galleryPath(path) {
+  const match =
+    /^\/(gallery|a)\/(?:[\w-]+-)?([a-z0-9]{5,10})(?:\/embed)?\/?$/i.exec(path);
+  if (match) return "/" + match[1].toLowerCase() + "/" + match[2];
+}
+
+function archiveUrl(path) {
+  return browserAPI.runtime.getURL("archive.html") + "#" + path;
+}
+
+async function fetchGallery(path, relayUrl) {
+  const api = pageAPI("https://imgur.com" + path, relayUrl);
+  const response = await fetch(api, {
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(18000),
+  });
+  if (!response.ok)
+    throw new Error("Gallery request failed: " + response.status);
+  const data = await response.json();
+  if (!data.single || !Array.isArray(data.items) || data.items.length < 2)
+    return;
+  const items = data.items.map(({ id, ext, title, description }) => ({
+    file: id + "." + ext,
+    title,
+    description,
+  }));
   if (
-    !Array.isArray(items) ||
-    items.length < 2 ||
     !items.every(({ file }) =>
       /^[a-z0-9]{5,10}\.(mp4|webm|gif|png|jpe?g|webp|avif)$/i.test(file),
     )
   )
     return;
-  const path = new URL(raw).pathname.replace(/\/$/, "");
-  const id = path.split("/").filter(Boolean).pop().split("-").pop();
-  return (
-    browserAPI.runtime.getURL("archive.html") +
-    "#" +
-    encodeURIComponent(
-      JSON.stringify({
-        id,
-        items,
-        title,
-        author,
-        path,
-      }),
-    )
-  );
+  return { path, title: data.title, author: data.post?.author, items };
 }

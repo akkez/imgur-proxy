@@ -306,16 +306,7 @@
       const bar = el("div", null, { className: "gallery-heading" });
       const download = el("button", "↓ Download all (ZIP)");
       download.addEventListener("click", () => {
-        browserAPI.runtime.sendMessage({
-          type: "archive",
-          title: data.title,
-          author: data.post?.author,
-          items: data.items.map(({ id, ext, title, description }) => ({
-            file: id + "." + ext,
-            title,
-            description,
-          })),
-        });
+        browserAPI.runtime.sendMessage({ type: "archive" });
       });
       heading.before(bar);
       bar.append(heading, download);

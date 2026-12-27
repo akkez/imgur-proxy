@@ -138,6 +138,6 @@ browserAPI.runtime.onMessage.addListener((message, sender) => {
     !pageAPI(sender.url)
   )
     return;
-  const url = archiveUrl(sender.url, message);
-  if (url) browserAPI.tabs.create({ url });
+  const path = galleryPath(new URL(sender.url).pathname);
+  if (path) browserAPI.tabs.create({ url: archiveUrl(path) });
 });

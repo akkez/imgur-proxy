@@ -213,12 +213,7 @@ try {
   assert.equal(await page.textContent("#hint span"), "2 items in this gallery");
   const archive = new URL(await page.evaluate(() => window.archiveTarget));
   assert.equal(archive.pathname, "/archive.html");
-  assert.deepEqual(
-    JSON.parse(decodeURIComponent(archive.hash.slice(1))).items.map(
-      (item) => item.file,
-    ),
-    ["abcde.jpg", "fghij.png"],
-  );
+  assert.equal(archive.hash, "#/gallery/abcde");
   const nativeURL = "https://imgur.com/gallery/abcde";
   await page.route(nativeURL, (route) =>
     route.fulfill({

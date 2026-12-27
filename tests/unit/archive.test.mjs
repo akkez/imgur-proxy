@@ -83,3 +83,55 @@ test("a partial response or HTML error cannot produce a gallery ZIP", async () =
     assert.ok(!messages.some((m) => m.blob));
   }
 });
+
+const common = fs.readFileSync(
+  new URL("../../src/common.js", import.meta.url),
+  "utf8",
+);
+test("archive links keep only the gallery or album path and case-sensitive ID", () => {
+  const path = vm.runInNewContext(common + ";galleryPath");
+  assert.equal(path("/gallery/a-long-title-1LklDUr/"), "/gallery/1LklDUr");
+  assert.equal(path("/a/0gqRnTf"), "/a/0gqRnTf");
+  assert.equal(path("/gallery/1LklDUr/embed"), "/gallery/1LklDUr");
+  for (const invalid of [
+    "",
+    "/gallery/",
+    "/gallery/../abcde",
+    "/a/abcde?x",
+    "//example.org/a/abcde",
+    "/t/abcde",
+    "%7B%7D",
+  ]) {
+    assert.equal(path(invalid), undefined);
+  }
+});
+
+test("archive refetches metadata from the configured relay and validates all files", async () => {
+  const data = {
+    single: true,
+    title: "Title",
+    post: { author: "Alice" },
+    items: [
+      { id: "abcde", ext: "jpg", description: "description" },
+      { id: "fghij", ext: "mp4" },
+    ],
+  };
+  const load = vm.runInNewContext(common + ";fetchGallery", {
+    URL,
+    AbortSignal,
+    fetch: async (url, options) => {
+      assert.equal(url, "https://relay.example/v1/a/AbCdE?meta=1");
+      assert.equal(options.credentials, "omit");
+      return Response.json(data);
+    },
+  });
+  const get = () => load("/a/AbCdE", "https://relay.example");
+  const gallery = await get();
+  assert.equal(gallery.author, "Alice");
+  assert.equal(gallery.items[0].description, "description");
+  assert.equal(gallery.items[1].file, "fghij.mp4");
+  data.items[1].id = "../file";
+  assert.equal(await get(), undefined);
+  data.items.pop();
+  assert.equal(await get(), undefined);
+});

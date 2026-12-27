@@ -34,7 +34,7 @@ npm run build
 
 ## Popup snapshots
 
-With Chrome and `pngquant` installed, run `npm run popup-states` after editing the popup or the examples in `scripts/popup-states.html`. Commit both generated files in `docs/popup-states/`. Set `CHROME` to use another Chromium executable.
+With Chrome and `pngquant` installed, run `npm run popup-states` after editing the popup or the examples in `scripts/popup-states.html`. Commit both generated files in `docs/popup-states/` and any updated example count in `docs/index.html`. Set `CHROME` to use another Chromium executable.
 
 `npm run popup-states -- --check` verifies the committed pair and renders the examples to check for clipping. The checksum covers the source HTML and the committed PNG together so system font differences across platforms do not invalidate a snapshot.
 

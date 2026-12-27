@@ -45,6 +45,10 @@
         text-decoration: underline;
       }
       nav a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         background: #116347;
         color: white;
         text-align: center;
@@ -72,7 +76,7 @@
         padding-bottom: 8px;
         border-bottom: 1px solid #c9d2d6;
       }
-      @media (max-width: 370px) {
+      @media (max-width: 390px) {
         nav {
           grid-template-columns: 1fr;
         }
@@ -87,13 +91,16 @@
       </h1>
       <p>View Imgur images, videos and galleries when Imgur is blocked</p>
       <nav aria-label="Install the extension">
-        <a href="https://addons.mozilla.org/en-US/firefox/addon/imgur-fixer/"
-          >Add to Firefox</a
-        >
+        <a href="https://addons.mozilla.org/en-US/firefox/addon/imgur-fixer/">
+          <img src="images/firefox.svg" width="24" height="24" alt="" />
+          Add to Firefox
+        </a>
         <a
           href="https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga"
-          >Add to Chrome</a
         >
+          <img src="images/chrome.svg" width="24" height="24" alt="" />
+          Add to Chrome
+        </a>
       </nav>
       <h2>Benchmarks</h2>
       <a href="media-tests/">Imgur media test page <small>39 tests</small></a>
@@ -101,7 +108,7 @@
       <h2>Development</h2>
       <a href="https://github.com/akkez/imgur-fixer">Source code</a>
       <a href="popup-states/index.html"
-        >Extension popup states <small>12 examples</small></a
+        >Extension popup states <small>17 examples</small></a
       >
     </main>
   </body>

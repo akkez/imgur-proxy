@@ -58,13 +58,17 @@ const browser = await chromium.launch(
 );
 try {
   const page = await browser.newPage({
-    viewport: { width: 1508, height: 2100 },
+    viewport: { width: 1532, height: 2100 },
     deviceScaleFactor: 1,
     reducedMotion: "reduce",
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setContent(html);
+  await page.addStyleTag({
+    content:
+      "body { padding: 32px; background: white } main { padding: 0; zoom: 1 !important }",
+  });
   await page.waitForFunction(
     () => {
       const frames = [...document.querySelectorAll("iframe")];
@@ -90,10 +94,17 @@ try {
     "12 items in this gallery",
   );
   const main = page.locator("main");
-  await page.setViewportSize({
-    width: 1508,
-    height: await main.evaluate((el) => el.offsetHeight + 20),
-  });
+  const count = await page.locator("iframe").count();
+  const homepage = read("docs/index.html");
+  const updated = homepage.replace(
+    /(Extension popup states <small>)\d+ examples/,
+    (_, label) => label + count + " examples",
+  );
+  assert.ok(
+    updated.includes("Extension popup states <small>" + count + " examples"),
+  );
+  if (check && updated !== homepage)
+    throw new Error("Run npm run popup-states to update the homepage count.");
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) =>
@@ -118,17 +129,18 @@ try {
     "pngquant",
     ["--strip", "--speed", "1", "256", "-"],
     {
-      input: await main.screenshot({ animations: "disabled" }),
+      input: await page.locator("body").screenshot({ animations: "disabled" }),
       maxBuffer: 8 * 1024 * 1024,
     },
   );
   if (!check) {
+    if (updated !== homepage) writeFileSync("docs/index.html", updated);
     writeFileSync(pngPath, png);
     writeFileSync(htmlPath, snapshot(png));
   }
   console.log(
     check ? "Checked" : "Generated",
-    await page.locator("iframe").count(),
+    count,
     "popup states,",
     png.length,
     "bytes",

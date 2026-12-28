@@ -1,6 +1,6 @@
 {
   "name": "imgur-fixer-ext",
-  "version": "1.5",
+  "version": "1.6",
   "private": true,
   "type": "module",
   "description": "Unblock images, albums & videos, restore forum embeds when Imgur is blocked in your region. Privacy-focused, minimal permissions.",

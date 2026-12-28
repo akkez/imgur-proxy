@@ -5,12 +5,10 @@ Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, wit
 - [Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/imgur-fixer/)
 - [Add to Chrome](https://chromewebstore.google.com/detail/hmamlkfkaeadmjggdnihibjbegefeaga)
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/geekhack.png" alt="Unblocking embedded Imgur photos on Geekhack in Chrome" /></td>
-    <td width="50%"><img src="docs/images/gallery-zip.png" alt="Unblocking an Imgur gallery and downloading it as a ZIP archive in Chrome" /></td>
-  </tr>
-</table>
+<p align="center">
+  <img width="49%" src="docs/images/gallery-zip.png" alt="Unblocking an Imgur gallery and downloading it as a ZIP archive in Chrome" />
+  <img width="49%" src="docs/images/geekhack.png" alt="Unblocking embedded Imgur photos on Geekhack in Chrome" />
+</p>
 
 - Proxies images through DuckDuckGo.
 - Proxies videos and Imgur’s social features (galleries, posts and search) through a [Cloudflare Worker](worker/README.md).

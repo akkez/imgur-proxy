@@ -19,7 +19,7 @@ Unblocks imgur.com media in regions where Imgur is blocked. Privacy-focused, wit
   - Choose **Allow on all sites** to skip granting access site by site.
 - Configurable Cloudflare relay URL and Imgur image redirect template (Firefox only).
 
-[Privacy policy](PRIVACY.md)
+[Privacy policy](PRIVACY.md) lmao
 
 ## Build
 
